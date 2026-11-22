@@ -1,0 +1,1087 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Riemann Hypothesis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="An animated, plain-language explainer of the Riemann Hypothesis and the proof claimed in November 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap">
+<style>
+/* Layout: one chalkboard "lecture hall" player. A 16:9 stage (4:5 on phones), a control bar,
+   then the narration and chapter list side by side, with sources at the foot.
+   Deliberately single-theme: a dark slate-green board with chalk colours. */
+:root{
+  --board:#16221e;        /* page: slate-green chalkboard */
+  --board-2:#1c2b26;      /* stage surface */
+  --board-3:#24362f;      /* raised panels, cards */
+  --rule:#34493f;         /* borders, grid */
+  --chalk:#eef0e4;        /* chalk white: text */
+  --chalk-dim:#a9b7ae;    /* faint chalk: secondary text */
+  --chalk-faint:#6c8077;  /* decoration only */
+  --prime:#f3d36b;        /* prime-number yellow */
+  --wave:#8ccbe6;         /* wave / curve blue */
+  --warn:#f29b88;         /* off-the-line rose */
+  --ok:#9bdcae;           /* verified mint */
+  --font-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --font-body:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-hand:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--board)}
+body{color:var(--chalk);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--wave);text-underline-offset:2px}
+a:hover{color:var(--chalk)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--prime);outline-offset:2px;border-radius:6px}
+
+.wrap{max-width:1140px;margin:0 auto;padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:16px}
+
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px}
+.top h1{font-family:var(--font-display);font-weight:600;font-size:clamp(1.35rem,1.1rem + 1vw,1.85rem);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.top p{margin:0;color:var(--chalk-dim);font-size:.9rem;letter-spacing:.04em}
+
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;background:var(--board-2);
+  border:1px solid var(--rule);border-radius:12px;overflow:hidden;box-shadow:0 18px 40px -24px #000}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage:fullscreen{border-radius:0;border:0;aspect-ratio:auto;width:100vw;height:100vh}
+.big-play{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:10px;
+  padding:12px 22px 12px 18px;border-radius:999px;border:1px solid var(--prime);background:var(--board);
+  color:var(--prime);font-weight:700;font-size:1.05rem;cursor:pointer;white-space:nowrap;box-shadow:0 10px 30px -10px #000}
+.big-play:hover{background:var(--board-3)}
+.big-play svg{width:20px;height:20px;fill:currentColor}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.ctrls{display:flex;gap:6px}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;min-width:40px;padding:0 10px;
+  background:var(--board-3);border:1px solid var(--rule);border-radius:10px;cursor:pointer}
+.icon-btn:hover{border-color:var(--chalk-faint)}
+.icon-btn svg{width:18px;height:18px;fill:currentColor}
+.icon-btn.primary{background:var(--prime);border-color:var(--prime);color:#1b2420;font-weight:700;min-width:96px}
+.icon-btn[aria-pressed="true"]{border-color:var(--ok);color:var(--ok)}
+.progress{flex:1 1 260px;min-width:0;display:flex;gap:3px;height:40px;align-items:center}
+.seg{flex-grow:1;flex-basis:0;height:8px;border-radius:4px;background:var(--rule);position:relative;overflow:hidden;cursor:pointer;border:0;padding:0}
+.seg:hover{background:var(--chalk-faint)}
+.seg i{position:absolute;inset:0 auto 0 0;width:0;background:var(--prime);border-radius:4px}
+.clock{font-variant-numeric:tabular-nums;color:var(--chalk-dim);font-size:.9rem;min-width:88px;text-align:right}
+.toggles{display:flex;gap:6px}
+
+.below{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px 28px;align-items:start}
+@media (max-width:780px){.below{grid-template-columns:minmax(0,1fr)}}
+.caption{min-width:0;background:var(--board-2);border:1px solid var(--rule);border-radius:12px;padding:18px 20px 20px}
+.chapno{margin:0 0 4px;color:var(--chalk-dim);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase}
+.caption h2{font-family:var(--font-display);font-weight:600;font-size:clamp(1.3rem,1.1rem + .8vw,1.7rem);line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.narr{margin:0;font-size:1.1rem;line-height:1.65;max-width:64ch}
+.beat{transition:color .4s,opacity .4s;cursor:pointer;border-radius:4px}
+.beat.future{opacity:.38}
+.beat.current{color:var(--chalk);background:linear-gradient(transparent 62%,rgba(243,211,107,.18) 62%)}
+.beat.past{color:var(--chalk-dim)}
+.beat:hover{opacity:1}
+
+.chapters{min-width:0}
+.chapters h3{margin:0 0 8px;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--chalk-dim);font-weight:700}
+.chapters ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.chapters button{width:100%;display:grid;grid-template-columns:2.2em 1fr auto;align-items:baseline;gap:8px;text-align:left;
+  background:transparent;border:0;border-radius:8px;padding:7px 10px;cursor:pointer;color:var(--chalk-dim)}
+.chapters button:hover{background:var(--board-2);color:var(--chalk)}
+.chapters button .n{font-variant-numeric:tabular-nums;font-size:.85rem;color:var(--chalk-faint)}
+.chapters button .d{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--chalk-faint)}
+.chapters button[aria-current="true"]{background:var(--board-3);color:var(--chalk)}
+.chapters button[aria-current="true"] .n{color:var(--prime)}
+
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 28px;border-top:1px solid var(--rule);padding-top:22px;margin-top:6px}
+.notes h2{font-family:var(--font-display);font-weight:600;font-size:1.15rem;margin:0 0 8px}
+.notes p,.notes li{color:var(--chalk-dim);font-size:.95rem;max-width:65ch}
+.notes p{margin:0 0 10px}
+.notes ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+.status{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.status li{display:grid;grid-template-columns:1.4em 1fr;gap:6px;color:var(--chalk)}
+.status .y{color:var(--ok)} .status .n{color:var(--chalk-faint)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:640px){
+  .stage{aspect-ratio:4/5}
+  .clock{min-width:0}
+  .narr{font-size:1.04rem}
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>The Riemann Hypothesis</h1>
+    <p>Animated explainer · updated 22 November 2026</p>
+  </header>
+
+  <section class="player" aria-label="Animated explainer">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img" aria-label="Animation"></canvas>
+      <button class="big-play" id="bigPlay" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <span id="bigPlayLabel">Play the explainer</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="bar">
+    <div class="ctrls">
+      <button class="icon-btn" id="prev" type="button" aria-label="Previous chapter" title="Previous chapter (←)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+      </button>
+      <button class="icon-btn primary" id="play" type="button" title="Play or pause (space)">
+        <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <span id="playLabel">Play</span>
+      </button>
+      <button class="icon-btn" id="next" type="button" aria-label="Next chapter" title="Next chapter (→)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+      </button>
+    </div>
+    <div class="progress" id="progress" role="group" aria-label="Chapters progress"></div>
+    <span class="clock" id="clock">0:00 / 0:00</span>
+    <div class="toggles">
+      <button class="icon-btn" id="voice" type="button" aria-pressed="false" title="Read the narration aloud">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.3 3.3 0 0 0 0-4.6zM18.6 6a8.6 8.6 0 0 1 0 12l-1.2-1.2a6.9 6.9 0 0 0 0-9.6z"/></svg>
+        <span id="voiceLabel">Narration off</span>
+      </button>
+      <button class="icon-btn" id="fs" type="button" aria-label="Full screen" title="Full screen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zm10 0h6v6h-2V6h-4zM4 14h2v4h4v2H4zm14 0h2v6h-6v-2h4z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="below">
+    <article class="caption">
+      <p class="chapno" id="chapno">Chapter 1 of 12</p>
+      <h2 id="ctitle">A question from 1859</h2>
+      <p class="narr" id="narr" aria-live="polite"></p>
+    </article>
+    <nav class="chapters" aria-label="Chapters">
+      <h3>Chapters</h3>
+      <ol id="chapters"></ol>
+    </nav>
+  </div>
+
+  <section class="notes" aria-label="Notes and sources">
+    <div>
+      <h2>Where the claim stands</h2>
+      <ul class="status">
+        <li><span class="y">✓</span><span>Proof announced by Levent Alpöge, working with Claude (20 Nov 2026)</span></li>
+        <li><span class="y">✓</span><span>Every step accepted by Lean's checker and independent checkers (21 Nov)</span></li>
+        <li><span class="y">✓</span><span>Proved statement matches Mathlib's statement of the hypothesis (21 Nov)</span></li>
+        <li><span class="n">○</span><span>Ideas understood by mathematicians</span></li>
+        <li><span class="n">○</span><span>Peer review and general acceptance</span></li>
+      </ul>
+      <p style="margin-top:12px">This story is two days old. Details may change as mathematicians study the proof. Masullo's separate, human-written draft is also still under review.</p>
+    </div>
+    <div>
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/" target="_blank" rel="noopener">Scientific American: Anthropic mathematician claims to prove the Riemann hypothesis</a></li>
+        <li><a href="https://leanprover-community.github.io/blog/posts/riemann-hypothesis/" target="_blank" rel="noopener">Lean community blog: Lean verification of the Riemann Hypothesis</a></li>
+        <li><a href="https://github.com/leanprover-community/riemann-hypothesis" target="_blank" rel="noopener">leanprover-community/riemann-hypothesis (mirror and comparator setup)</a></li>
+        <li><a href="https://techcrunch.com/2026/11/20/ai-claimed-a-solution-to-the-167-year-old-riemann-hypothesis-and-a-human-did-too/" target="_blank" rel="noopener">TechCrunch: AI claimed a solution, and a human did too</a></li>
+        <li><a href="https://www.aljazeera.com/news/2026/11/21/riemann-hypothesis-has-the-worlds-most-famous-maths-problem-been-cracked" target="_blank" rel="noopener">Al Jazeera: Has the world's most famous maths problem been cracked?</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>About the pictures</h2>
+      <p>Every number on screen is real and computed in your browser: the primes, Gauss's curve, the first 300 zeros of the zeta function, the waves they make, and the coloured map of the zeta function itself.</p>
+      <p>The wave chapter uses a weighted prime staircase in which each step's height grows with the prime. It is the version Riemann's formula rebuilds most directly.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------------- data ---------------- */
+const ZEROS = [14.135,21.022,25.011,30.425,32.935,37.586,40.919,43.327,48.005,49.774,52.970,56.446,59.347,60.832,65.113,67.080,69.546,72.067,75.705,77.145,79.337,82.910,84.735,87.425,88.809,92.492,94.651,95.871,98.831,101.318,103.726,105.447,107.169,111.030,111.875,114.320,116.227,118.791,121.370,122.947,124.257,127.517,129.579,131.088,133.498,134.757,138.116,139.736,141.124,143.112,146.001,147.423,150.054,150.925,153.025,156.113,157.598,158.850,161.189,163.031,165.537,167.184,169.095,169.912,173.412,174.754,176.441,178.377,179.916,182.207,184.874,185.599,187.229,189.416,192.027,193.080,195.265,196.876,198.015,201.265,202.494,204.190,205.395,207.906,209.577,211.691,213.348,214.547,216.170,219.068,220.715,221.431,224.007,224.983,227.421,229.337,231.250,231.987,233.693,236.524,237.770,239.555,241.049,242.823,244.071,247.137,248.102,249.574,251.015,253.070,255.306,256.381,258.610,259.874,260.805,263.574,265.558,266.615,267.922,269.970,271.494,273.460,275.587,276.452,278.251,279.229,282.465,283.211,284.836,286.667,287.912,289.580,291.846,293.558,294.965,295.573,297.979,299.840,301.649,302.697,304.864,305.729,307.219,310.109,311.165,312.428,313.985,315.476,317.735,318.853,321.160,322.145,323.467,324.863,327.444,329.033,329.953,331.474,333.645,334.211,336.842,338.340,339.858,341.042,342.055,344.662,346.348,347.273,349.316,350.408,351.879,353.489,356.018,357.151,357.953,359.744,361.289,363.331,364.736,366.213,367.994,368.968,370.051,373.062,373.865,375.826,376.324,378.437,379.873,381.484,383.444,384.956,385.861,387.223,388.846,391.456,392.245,393.428,395.583,396.382,397.919,399.985,401.839,402.862,404.236,405.134,407.581,408.947,410.514,411.972,413.263,415.019,415.455,418.388,419.861,420.644,422.077,423.717,425.070,427.209,428.128,430.329,431.301,432.139,433.889,436.161,437.582,438.622,439.918,441.683,442.905,444.319,446.861,447.442,449.149,450.127,451.403,453.987,454.975,456.328,457.904,459.513,460.088,462.065,464.057,465.672,466.570,467.439,469.536,470.774,472.799,473.835,475.600,476.769,478.075,478.942,481.830,482.835,483.851,485.539,486.529,488.381,489.662,491.399,493.314,493.958,495.359,496.430,498.581,500.309,501.604,502.276,504.500,505.415,506.464,508.801,510.264,511.562,512.623,513.669,515.435,517.590,518.234,520.106,521.525,522.457,523.961,525.077,527.904,528.406,529.806,530.867,532.688,533.780,535.664,537.070,538.429,540.213,540.631,541.847];
+
+const LIM = 100000;
+const PRIMES = [];
+const PI = new Int32Array(LIM + 1);
+{ const comp = new Uint8Array(LIM + 1);
+  for (let i = 2; i <= LIM; i++) {
+    if (!comp[i]) { PRIMES.push(i); for (let j = i * i; j <= LIM; j += i) comp[j] = 1; }
+    PI[i] = PRIMES.length;
+  } }
+
+function li(x){ const L = Math.log(x); let s = 0, term = 1;
+  for (let k = 1; k < 300; k++){ term *= L / k; const a = term / k; s += a; if (a < 1e-13 * s) break; }
+  return 0.5772156649015329 + Math.log(L) + s; }
+const LI2 = li(2);
+const Li = x => li(x) - LI2;
+
+/* wobble pi(x) - Li(x) on [2, 10000] (staircase chapter) */
+const WOB = { n: 900, xs: [], d: [], max: 0 };
+for (let i = 0; i < WOB.n; i++){ const x = 2 + (10000 - 2) * i / (WOB.n - 1); const d = PI[Math.floor(x)] - Li(x);
+  WOB.xs.push(x); WOB.d.push(d); WOB.max = Math.max(WOB.max, Math.abs(d)); }
+/* lane chart on [2, 100000] */
+const LANE = { n: 1200, xs: [], d: [] };
+for (let i = 0; i < LANE.n; i++){ const x = 2 + (LIM - 2) * i / (LANE.n - 1); LANE.xs.push(x); LANE.d.push(PI[Math.floor(x)] - Li(x)); }
+const laneB = x => Math.sqrt(x) * Math.log(x) / (8 * Math.PI);
+
+/* Riemann's explicit formula: psi(x) = x - sum_rho x^rho/rho - log(2pi) - 1/2 log(1 - x^-2) */
+const EF = { n: 1400, x0: 1.5, x1: 42, xs: null, psi: null, S: [], NS: [0,1,2,3,5,10,20,50,100,300] };
+{ const n = EF.n; EF.xs = new Float64Array(n); EF.psi = new Float64Array(n);
+  const acc = new Float64Array(n);
+  const pp = []; for (const p of PRIMES){ if (p > EF.x1) break; for (let q = p; q <= EF.x1; q *= p) pp.push([q, Math.log(p)]); }
+  for (let i = 0; i < n; i++){ const x = EF.x0 + (EF.x1 - EF.x0) * i / (n - 1); EF.xs[i] = x;
+    acc[i] = x - Math.log(2 * Math.PI) - 0.5 * Math.log(1 - 1 / (x * x));
+    let s = 0; for (const [q, l] of pp) if (q <= x) s += l; EF.psi[i] = s; }
+  EF.S.push(Float64Array.from(acc));
+  let z = 0;
+  for (let k = 1; k < EF.NS.length; k++){
+    for (; z < EF.NS[k]; z++){ const g = ZEROS[z], den = 0.25 + g * g;
+      for (let i = 0; i < n; i++){ const x = EF.xs[i], L = Math.log(x);
+        acc[i] -= 2 * Math.sqrt(x) * (0.5 * Math.cos(g * L) + g * Math.sin(g * L)) / den; } }
+    EF.S.push(Float64Array.from(acc)); } }
+
+/* zeta(s) by Euler-Maclaurin summation, accurate to ~1e-6 for -1<=Re s<=2, |Im s|<=60 */
+const EM_N = 30, LN = []; for (let n = 0; n <= EM_N; n++) LN[n] = n ? Math.log(n) : 0;
+const BC = [1/12, -1/720, 1/30240, -1/1209600, 1/47900160, -691/1307674368000];
+function zeta(sr, si){
+  let re = 0, im = 0;
+  for (let n = 1; n < EM_N; n++){ const m = Math.exp(-sr * LN[n]), a = -si * LN[n]; re += m * Math.cos(a); im += m * Math.sin(a); }
+  const lN = LN[EM_N], mN = Math.exp(-sr * lN), aN = -si * lN, nr = mN * Math.cos(aN), ni = mN * Math.sin(aN);
+  re += 0.5 * nr; im += 0.5 * ni;
+  const dr = sr - 1, di = si, dd = dr * dr + di * di, ar = EM_N * nr, ai = EM_N * ni;
+  re += (ar * dr + ai * di) / dd; im += (ai * dr - ar * di) / dd;
+  let pr = sr, pi = si, qr = nr / EM_N, qi = ni / EM_N;
+  for (let k = 0; k < BC.length; k++){
+    re += BC[k] * (pr * qr - pi * qi); im += BC[k] * (pr * qi + pi * qr);
+    const a1 = sr + 2 * k + 1, a2 = sr + 2 * k + 2;
+    const xr = pr * a1 - pi * si, xi = pr * si + pi * a1;
+    pr = xr * a2 - xi * si; pi = xr * si + xi * a2;
+    qr /= EM_N * EM_N; qi /= EM_N * EM_N; }
+  return [re, im];
+}
+
+/* ---------------- canvas + helpers ---------------- */
+const stage = document.getElementById('stage');
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W = 1, H = 1, DPR = 1, PORT = false, K = 1, M = 20, WALL = 0;
+
+const css = getComputedStyle(document.documentElement);
+const C = {}; ['board','board-2','board-3','rule','chalk','chalk-dim','chalk-faint','prime','wave','warn','ok'].forEach(k => C[k.replace('-','')] = css.getPropertyValue('--' + k).trim());
+const FAM = { display: css.getPropertyValue('--font-display'), body: css.getPropertyValue('--font-body'), hand: css.getPropertyValue('--font-hand') };
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const pop = (t, a, d = .5) => easeOut(seg(t, a, a + d));
+const lerp = (a, b, x) => a + (b - a) * x;
+const fs = (n, min = 11) => Math.max(min, n * K);
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function rgba(hex, a){ const h = hex.replace('#',''); const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
+
+function font(o){ return `${o.italic ? 'italic ' : ''}${o.weight || 400} ${o.size || fs(16)}px ${FAM[o.fam || 'body']}`; }
+function T(str, x, y, o = {}){
+  if (o.alpha === 0) return;
+  ctx.save(); ctx.globalAlpha *= (o.alpha ?? 1); ctx.fillStyle = o.color || C.chalk; ctx.font = font(o);
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = o.base || 'alphabetic'; ctx.fillText(str, x, y); ctx.restore();
+}
+function lines(str, maxW, o){ ctx.save(); ctx.font = font(o); const out = []; let cur = '';
+  for (const w of str.split(' ')){ const tryS = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(tryS).width > maxW && cur){ out.push(cur); cur = w; } else cur = tryS; }
+  if (cur) out.push(cur); ctx.restore(); return out; }
+/* wrapped text; returns total height used */
+function TW(str, x, y, maxW, o = {}){ const lh = o.lh || (o.size || fs(16)) * 1.3; const L = lines(str, maxW, o);
+  L.forEach((s, i) => T(s, x, y + i * lh, o)); return L.length * lh; }
+function width(str, o){ ctx.save(); ctx.font = font(o); const w = ctx.measureText(str).width; ctx.restore(); return w; }
+function line(x1, y1, x2, y2, color, w = 1.5, alpha = 1, dash){
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore(); }
+function circle(x, y, r, o = {}){ ctx.save(); ctx.globalAlpha *= (o.alpha ?? 1); ctx.beginPath();
+  ctx.arc(x, y, r, o.a0 ?? -Math.PI / 2, (o.a0 ?? -Math.PI / 2) + Math.PI * 2 * (o.prog ?? 1));
+  if (o.fill){ ctx.fillStyle = o.fill; ctx.fill(); }
+  if (o.stroke){ ctx.strokeStyle = o.stroke; ctx.lineWidth = o.w || 1.5; if (o.dash) ctx.setLineDash(o.dash); ctx.lineCap = 'round'; ctx.stroke(); }
+  ctx.restore(); }
+function rrect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function panel(x, y, w, h, o = {}){ ctx.save(); ctx.globalAlpha *= (o.alpha ?? 1); rrect(x, y, w, h, o.r ?? 12);
+  ctx.fillStyle = o.fill || rgba(C.board3, .92); ctx.fill(); ctx.strokeStyle = o.stroke || C.rule; ctx.lineWidth = o.w || 1; ctx.stroke(); ctx.restore(); }
+/* chalk arrow with a gentle bend */
+function arrow(x1, y1, x2, y2, color, prog = 1, bend = .2){
+  if (prog <= 0) return; const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+  ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1);
+  const N = 24; let px = x1, py = y1, ex = x1, ey = y1;
+  for (let i = 1; i <= N * prog; i++){ const u = i / N; ex = (1-u)*(1-u)*x1 + 2*(1-u)*u*mx + u*u*x2; ey = (1-u)*(1-u)*y1 + 2*(1-u)*u*my + u*u*y2; ctx.lineTo(ex, ey); px = i > 1 ? px : x1; }
+  ctx.stroke();
+  if (prog >= .98){ const u = .9, bx = (1-u)*(1-u)*x1 + 2*(1-u)*u*mx + u*u*x2, by = (1-u)*(1-u)*y1 + 2*(1-u)*u*my + u*u*y2;
+    const ang = Math.atan2(y2 - by, x2 - bx), s = 8; ctx.beginPath(); ctx.moveTo(x2 - s * Math.cos(ang - .45), y2 - s * Math.sin(ang - .45));
+    ctx.lineTo(x2, y2); ctx.lineTo(x2 - s * Math.cos(ang + .45), y2 - s * Math.sin(ang + .45)); ctx.stroke(); }
+  ctx.restore(); }
+function niceStep(range, count){ const raw = range / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p; }
+function check(x, y, r, color, prog = 1){ circle(x, y, r, { stroke: color, w: 2, prog });
+  if (prog > .6){ const q = seg(prog, .6, 1); ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - r * .45, y + r * .02); const mx = x - r * .1, my = y + r * .38; ctx.lineTo(lerp(x - r * .45, mx, clamp(q * 2)), lerp(y + r * .02, my, clamp(q * 2)));
+    if (q > .5) ctx.lineTo(lerp(mx, x + r * .48, (q - .5) * 2), lerp(my, y - r * .36, (q - .5) * 2)); ctx.stroke(); ctx.restore(); } }
+function pending(x, y, r){ circle(x, y, r, { stroke: C.chalkdim, w: 1.6, dash: [3, 4] }); }
+
+/* chalkboard background (built on resize) */
+let BG = null;
+function buildBg(){
+  BG = document.createElement('canvas'); BG.width = Math.round(W * DPR); BG.height = Math.round(H * DPR);
+  const b = BG.getContext('2d'); b.scale(DPR, DPR);
+  b.fillStyle = C.board2; b.fillRect(0, 0, W, H);
+  const g = b.createRadialGradient(W * .45, H * .35, 0, W * .45, H * .35, Math.max(W, H) * .8);
+  g.addColorStop(0, 'rgba(255,255,255,0.035)'); g.addColorStop(1, 'rgba(0,0,0,0.18)'); b.fillStyle = g; b.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 14; i++){ b.save(); b.globalAlpha = .018 + rnd() * .02; b.fillStyle = '#ffffff';
+    b.beginPath(); b.ellipse(rnd() * W, rnd() * H, 40 + rnd() * W * .25, 10 + rnd() * 40, rnd() * 3, 0, Math.PI * 2); b.fill(); b.restore(); }
+  const n = Math.round(W * H / 90); b.fillStyle = 'rgba(255,255,255,0.05)';
+  for (let i = 0; i < n; i++) b.fillRect(rnd() * W, rnd() * H, 1, 1);
+}
+
+/* ---------- zeta map (domain colouring), rendered in slices across frames ---------- */
+const MAP = { key: '', cv: null, c: null, img: null, w: 0, h: 0, done: 0, tmin: 8, tmax: 60, smin: -1, smax: 2 };
+const STOPS = [[243,211,107],[242,155,136],[197,143,214],[140,203,230],[127,209,180]];
+function mapSetup(){
+  const key = PORT ? 'p' : 'l'; if (MAP.key === key) return;
+  MAP.key = key; MAP.tmax = PORT ? 36 : 60; MAP.w = PORT ? 300 : 620; MAP.h = PORT ? 200 : 210;
+  MAP.cv = document.createElement('canvas'); MAP.cv.width = MAP.w; MAP.cv.height = MAP.h; MAP.c = MAP.cv.getContext('2d');
+  MAP.img = MAP.c.createImageData(MAP.w, MAP.h); MAP.done = 0; }
+function mapWork(budget){
+  if (!MAP.cv || MAP.done >= MAP.w) return; const t0 = performance.now(); const d = MAP.img.data; const n = STOPS.length;
+  while (MAP.done < MAP.w && performance.now() - t0 < budget){
+    const c = MAP.done, tt = MAP.tmin + (c + .5) / MAP.w * (MAP.tmax - MAP.tmin);
+    for (let r = 0; r < MAP.h; r++){
+      const s = MAP.smax - (r + .5) / MAP.h * (MAP.smax - MAP.smin); const [re, im] = zeta(s, tt);
+      const mod = Math.hypot(re, im), h = (Math.atan2(im, re) / (2 * Math.PI) + 1) % 1;
+      const x = h * n, i = Math.floor(x) % n, f = x - Math.floor(x), e = f * f * (3 - 2 * f), A = STOPS[i], B = STOPS[(i + 1) % n];
+      let sh = mod / (mod + .3); sh = .1 + .9 * Math.pow(sh, .85);
+      const lg = Math.log2(mod + 1e-12), ring = .84 + .16 * (lg - Math.floor(lg));
+      const k = sh * ring, o = (r * MAP.w + c) * 4;
+      d[o] = (A[0] + (B[0] - A[0]) * e) * k * .9 + 28 * .1; d[o+1] = (A[1] + (B[1] - A[1]) * e) * k * .9 + 43 * .1;
+      d[o+2] = (A[2] + (B[2] - A[2]) * e) * k * .9 + 38 * .1; d[o+3] = 255; }
+    MAP.done++; }
+  MAP.c.putImageData(MAP.img, 0, 0); }
+
+/* ---------------- scenes ---------------- */
+const ROWSTR = []; for (let r = 0; r < 10; r++) ROWSTR.push(PRIMES.slice(r * 31 + 3 * r * r, r * 31 + 3 * r * r + 40).join('     '));
+
+const S1 = { cross: new Float32Array(101), primeAt: new Float32Array(101), hi: {} };
+const STRIPS = [
+  { lab: 'The first hundred', sub: '1 to 100', offs: [1,2,4,6,10,12,16,18,22,28,30,36,40,42,46,52,58,60,66,70,72,78,82,88,96] },
+  { lab: 'After one million', sub: '1,000,001 to 1,000,100', offs: [2,32,36,38,80,98] },
+  { lab: 'After one trillion', sub: '1,000,000,000,001 to …100', offs: [38,60,62,90] },
+  { lab: 'After one quadrillion', sub: '1,000,000,000,000,001 to …100', offs: [36,90] } ];
+
+const SCENES = [
+/* 0 */ { id: 'intro', title: 'A question from 1859',
+  alt: 'Title card: The Riemann Hypothesis, 1859, with rows of prime numbers drifting across a chalkboard.',
+  beats: [
+    'In 1859 the German mathematician Bernhard Riemann published a short paper about prime numbers. In it he made a guess that he could not prove.',
+    'Nobody else could prove it either. For 167 years it has been the most famous unsolved problem in mathematics.',
+    'On November 20, 2026, a mathematician working with an AI announced a proof. Here is what the problem says, why it matters, and where that claim stands.' ],
+  draw(t, B){
+    for (let r = 0, rows = PORT ? 9 : 6; r < rows; r++){
+      const y = H * (.07 + r * (.88 / (rows - 1))), size = fs(PORT ? 21 : 26);
+      const o = { fam: 'hand', size, weight: 500 }; const str = ROWSTR[r]; const w = width(str, o) + size * 2;
+      const sp = (9 + r * 3.5) * (r % 2 ? 1 : -1); const x = ((WALL * sp) % w + w) % w;
+      for (let k = -1; k * w < W + w; k++) T(str, x + k * w - w * 0, y, { ...o, color: C.prime, alpha: .09 + .035 * (r % 3) });
+    }
+    const g = ctx.createRadialGradient(W / 2, H * .5, 0, W / 2, H * .5, Math.max(W, H) * .52);
+    g.addColorStop(0, rgba(C.board2, .96)); g.addColorStop(.6, rgba(C.board2, .8)); g.addColorStop(1, rgba(C.board2, 0));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    T('1859', W / 2, H * (PORT ? .27 : .29), { fam: 'hand', weight: 700, size: fs(PORT ? 58 : 66), color: C.chalkdim, align: 'center' });
+    const ts = fs(PORT ? 62 : 76, 26);
+    let y;
+    if (PORT){ T('The Riemann', W / 2, H * .42, { fam: 'display', weight: 600, size: ts, align: 'center' });
+      T('Hypothesis', W / 2, H * .42 + ts * 1.05, { fam: 'display', weight: 600, size: ts, align: 'center' }); y = H * .42 + ts * 1.05; }
+    else { T('The Riemann Hypothesis', W / 2, H * .49, { fam: 'display', weight: 600, size: ts, align: 'center' }); y = H * .49; }
+    // chalk underline
+    const uw = Math.min(W * .62, width(PORT ? 'Hypothesis' : 'The Riemann Hypothesis', { fam: 'display', weight: 600, size: ts }));
+    ctx.save(); ctx.strokeStyle = C.prime; ctx.globalAlpha = .85; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let i = 0; i <= 40; i++){ const u = i / 40; const xx = W / 2 - uw / 2 + uw * u, yy = y + ts * .28 + Math.sin(u * 9) * 1.6 - u * 3; i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke(); ctx.restore();
+    const sub = 'A 167-year-old question about prime numbers, and the proof claimed in November 2026';
+    const so = { size: fs(PORT ? 22 : 23, 14), color: C.chalkdim, align: 'center' };
+    TW(sub, W / 2, y + ts * .28 + fs(46, 30), PORT ? W * .84 : W * .56, so);
+  } },
+
+/* 1 */ { id: 'primes', title: 'Primes: the atoms of arithmetic',
+  alt: 'A grid of the numbers 1 to 100. Multiples of 2, 3, 5 and 7 are crossed out, leaving the 25 primes circled in yellow. Then 60 is broken down as 2 × 2 × 3 × 5.',
+  beats: [
+    'A prime number is a whole number bigger than 1 that can only be divided evenly by 1 and itself: 2, 3, 5, 7, 11, 13 and so on.',
+    'To find them, cross out every multiple of 2, then of 3, 5 and 7. Whatever survives is prime.',
+    'Every other whole number is built by multiplying primes, the way molecules are built from atoms. 60 is 2 × 2 × 3 × 5, and no other set of primes makes 60.' ],
+  init(B){
+    S1.cross.fill(1e9); S1.primeAt.fill(1e9); const b = B[1];
+    S1.hi = { 2: b + .3, 3: b + 2.1, 5: b + 3.7, 7: b + 4.9 };
+    const sched = [[2, b + .5, .03], [3, b + 2.3, .04], [5, b + 3.9, .045], [7, b + 5.1, .05]];
+    for (const [p, st, dt] of sched){ let k = 0; for (let m = 2 * p; m <= 100; m += p){ S1.cross[m] = Math.min(S1.cross[m], st + k * dt); k++; } }
+    S1.cross[1] = 2.2; S1.end = b + 5.9;
+    let j = 0; for (let n = 2; n <= 100; n++) if (S1.cross[n] > 1e8){ if (S1.hi[n]) S1.primeAt[n] = S1.hi[n]; else { S1.primeAt[n] = S1.end + j * .045; j++; } }
+    S1.preview = [2, 3, 5, 7, 11, 13].map((n, i) => [n, 6.2 + i * .55]);
+  },
+  draw(t, B){
+    const gs = PORT ? Math.min(W * .84, H * .5) : Math.min(H * .84, W * .45);
+    const gx = PORT ? (W - gs) / 2 : W * .06, gy = PORT ? H * .045 : (H - gs) / 2, cs = gs / 10;
+    const ax0 = PORT ? M : gx + gs + W * .06, ax1 = W - M, ay0 = PORT ? gy + gs + H * .035 : H * .1, ay1 = PORT ? H * .97 : H * .92;
+    // faint grid
+    ctx.save(); ctx.globalAlpha = .5 * pop(t, 0, 1);
+    for (let i = 0; i <= 10; i++){ line(gx + i * cs, gy, gx + i * cs, gy + gs, C.rule, 1); line(gx, gy + i * cs, gx + gs, gy + i * cs, C.rule, 1); }
+    ctx.restore();
+    const activeP = [2, 3, 5, 7].filter(p => t >= S1.hi[p] && t < S1.end).pop();
+    for (let n = 1; n <= 100; n++){
+      const i = (n - 1) % 10, j = Math.floor((n - 1) / 10), cx = gx + i * cs + cs / 2, cy = gy + j * cs + cs / 2;
+      const a = pop(t, j * .07, .6); if (a <= 0) continue;
+      const crossed = t >= S1.cross[n], isP = t >= S1.primeAt[n];
+      const prev = S1.preview.find(([m, at]) => m === n && t >= at && t < B[1]);
+      if (activeP === n) circle(cx, cy, cs * .44, { fill: rgba(C.prime, .16) });
+      if (prev) circle(cx, cy, cs * .4, { stroke: C.prime, w: 1.6, prog: pop(t, prev[1], .45), alpha: .8 });
+      T(String(n), cx, cy + 1, { size: fs(PORT ? 15 : 20, 10), weight: isP ? 700 : 400, align: 'center', base: 'middle',
+        color: isP || prev ? C.prime : C.chalk, alpha: a * (crossed ? .22 : isP ? 1 : .86) });
+      if (crossed){ const q = seg(t, S1.cross[n], S1.cross[n] + .22);
+        line(cx - cs * .3, cy + cs * .26, lerp(cx - cs * .3, cx + cs * .3, q), lerp(cy + cs * .26, cy - cs * .26, q), C.chalk, 1.6, .55); }
+      if (isP) circle(cx, cy, cs * .4, { stroke: C.prime, w: 1.8, prog: pop(t, S1.primeAt[n], .45) });
+    }
+    // sieve narration on the board
+    const hx = (ax0 + ax1) / 2, ha = 'center', hy = PORT ? ay0 + fs(30) : H * .2, hs = fs(PORT ? 30 : 36, 18), tb = B[2] + (PORT ? 1.2 : 0);
+    if (t >= 2.2 && t < B[1]) T('1 doesn’t count as a prime', hx, hy, { fam: 'hand', size: hs, color: C.chalkdim, align: ha, alpha: pop(t, 2.2) * (1 - seg(t, B[1] - .5, B[1])) });
+    if (activeP) T(`cross out multiples of ${activeP}`, hx, hy, { fam: 'hand', size: hs, color: C.chalk, align: ha, alpha: pop(t, S1.hi[activeP], .3) });
+    const cntA = pop(t, S1.end + .5) * (PORT ? 1 - seg(t, tb - .4, tb) : 1);
+    if (cntA > 0){ const sz = fs(PORT ? 34 : 38, 20);
+      T('25 primes below 100', hx, PORT ? hy + fs(6) : hy, { fam: 'display', weight: 600, size: sz, color: C.prime, align: ha, alpha: cntA }); }
+    // factor tree for 60
+    if (t >= tb){
+      const aw = ax1 - ax0, ah = ay1 - (PORT ? ay0 : H * .3), at = PORT ? ay0 : H * .3, cx = ax0 + aw / 2;
+      const N = { r: [cx, at + ah * .08], a: [cx - aw * .22, at + ah * .37], b: [cx + aw * .22, at + ah * .37],
+        l1: [cx - aw * .33, at + ah * .66], l2: [cx - aw * .11, at + ah * .66], l3: [cx + aw * .11, at + ah * .66], l4: [cx + aw * .33, at + ah * .66] };
+      const b = tb, ns = fs(PORT ? 26 : 34, 16);
+      const edge = (p, q, st) => { const k = ease(seg(t, st, st + .5)); if (k > 0) line(N[p][0], N[p][1] + ns * .45, lerp(N[p][0], N[q][0], k), lerp(N[p][1] + ns * .45, N[q][1] - ns * .6, k), C.chalkdim, 1.6); };
+      const node = (k, s, st, prime) => { const a = pop(t, st); if (a <= 0) return;
+        T(s, N[k][0], N[k][1], { fam: 'display', weight: 600, size: ns, align: 'center', base: 'middle', color: prime && t >= b + 3.4 ? C.prime : C.chalk, alpha: a });
+        if (prime) circle(N[k][0], N[k][1], ns * .72, { stroke: C.prime, w: 1.8, prog: pop(t, b + 3.4 + (prime - 1) * .2, .4) }); };
+      node('r', '60', b + .2); edge('r', 'a', b + 1.0); edge('r', 'b', b + 1.0); node('a', '6', b + 1.4); node('b', '10', b + 1.4);
+      edge('a', 'l1', b + 2.1); edge('a', 'l2', b + 2.1); edge('b', 'l3', b + 2.1); edge('b', 'l4', b + 2.1);
+      node('l1', '2', b + 2.5, 1); node('l2', '3', b + 2.5, 2); node('l3', '2', b + 2.5, 3); node('l4', '5', b + 2.5, 4);
+      T('×', (N.a[0] + N.b[0]) / 2, N.a[1], { size: ns * .8, align: 'center', base: 'middle', color: C.chalkdim, alpha: pop(t, b + 1.4) });
+      T('60 = 2 × 2 × 3 × 5', cx, at + ah * .93, { fam: 'display', weight: 600, size: fs(PORT ? 28 : 36, 17), align: 'center', base: 'middle', color: C.prime, alpha: pop(t, b + 4.6) });
+    }
+  } },
+
+/* 2 */ { id: 'rarer', title: 'Rarer, but not regular',
+  alt: 'Four strips of 100 consecutive numbers. The first hundred has 25 primes, the hundred after one million has 6, after one trillion 4, after one quadrillion 2.',
+  beats: [
+    'Primes get rarer as numbers get bigger. In the first hundred numbers, 25 are prime.',
+    'In the hundred numbers just after one million, only 6 are. After a trillion, 4. After a quadrillion, just 2.',
+    'But they never thin out smoothly. Some come in close pairs, like 1,000,037 and 1,000,039, while elsewhere there are long empty gaps. Up close, they look scattered at random.' ],
+  draw(t, B){
+    const st = [.3, B[1] + .2, B[1] + 3.0, B[1] + 5.2];
+    const rowY = i => PORT ? H * (.06 + i * .235) : H * (.17 + i * .2);
+    const sOff = PORT ? fs(66, 56) : 0;
+    const sx0 = PORT ? M : M + W * .27, sx1 = PORT ? W - M - fs(40) : W - M - W * .09;
+    const SX = o => sx0 + (o + .5) / 100 * (sx1 - sx0);
+    STRIPS.forEach((s, i) => {
+      const a = pop(t, st[i], .6); if (a <= 0) return; const y = rowY(i) + sOff;
+      ctx.save(); ctx.globalAlpha = a;
+      if (PORT){ T(s.lab, M, rowY(i), { weight: 700, size: fs(19, 14) }); T(s.sub, M, rowY(i) + fs(19, 15), { size: fs(15, 11), color: C.chalkdim }); }
+      else { T(s.lab, M, y - fs(4), { weight: 700, size: fs(19, 13) }); T(s.sub, M, y + fs(18), { size: fs(14, 11), color: C.chalkdim }); }
+      line(sx0, y, sx1, y, C.chalkfaint, 1.2);
+      for (let k = 0; k < 100; k++){ const x = SX(k); line(x, y - 3, x, y + 3, C.chalkfaint, 1, .6); }
+      let shown = 0;
+      s.offs.forEach(o => { const p = pop(t, st[i] + .3 + o / 100 * 1.6, .35); if (p <= 0) return; shown++;
+        const x = SX(o), hgt = fs(20, 12) * p; line(x, y, x, y - hgt, C.prime, 2); circle(x, y - hgt, 3.6 * p + .5, { fill: C.prime }); });
+      T(String(shown), PORT ? W - M : W - M, y + fs(PORT ? 6 : 10), { fam: 'display', weight: 600, size: fs(PORT ? 30 : 38, 18), color: C.prime, align: 'right' });
+      ctx.restore();
+    });
+    // annotations: twins and a gap
+    const b = B[2]; const y1 = rowY(1) + sOff, y2 = rowY(2) + sOff;
+    const twin = (y, o1, o2, label, at) => { const a = pop(t, at, .5); if (a <= 0) return; const x1 = SX(o1), x2 = SX(o2), top = y - fs(20, 12) - 8;
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = C.chalk; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x1, top); ctx.quadraticCurveTo((x1 + x2) / 2, top - 16, x2, top); ctx.stroke(); ctx.restore();
+      if (PORT) T(label, x2 + 8, top - 2, { fam: 'hand', size: fs(22, 15), alpha: a });
+      else T(label, (x1 + x2) / 2, top - 20, { fam: 'hand', size: fs(26, 15), align: 'center', alpha: a }); };
+    twin(y1, 36, 38, PORT ? 'twins' : 'twins: 1,000,037 and 1,000,039', b + 2.4);
+    twin(y2, 60, 62, 'twins again', b + 4.2);
+    const ga = pop(t, b + 6.8, .6);
+    if (ga > 0){ const x1 = SX(38), x2 = SX(80), yy = y1 + fs(12, 9);
+      ctx.save(); ctx.globalAlpha = ga; ctx.strokeStyle = C.warn; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x1, yy - 4); ctx.lineTo(x1, yy); ctx.lineTo(lerp(x1, x2, ease(ga)), yy);
+      if (ga > .95){ ctx.lineTo(x2, yy - 4); } ctx.stroke(); ctx.restore();
+      T('a gap of 42 with no primes', (x1 + x2) / 2, yy + fs(22, 15), { fam: 'hand', size: fs(PORT ? 20 : 26, 15), color: C.warn, align: 'center', alpha: ga }); }
+  } },
+
+/* 3 */ { id: 'staircase', title: 'A staircase and a smooth curve',
+  alt: 'A yellow staircase counts primes, climbing one step at each prime. Gauss’s smooth blue curve follows it closely. A lower panel shows the jagged gap between the two.',
+  beats: [
+    'Count the primes as you go and you get a staircase. It climbs one step at every prime.',
+    'As a teenager in the 1790s, Carl Friedrich Gauss guessed a smooth curve that follows this staircase remarkably closely, even far out.',
+    'But the staircase never sits exactly on the curve. It wobbles above and below it. The big question is how far those wobbles can stray.' ],
+  draw(t, B){
+    const b1 = B[1], b2 = B[2];
+    const showW = ease(seg(t, b2, b2 + 1.4));
+    const left = M + fs(48, 34), right = W - M - fs(6), top = H * .1;
+    const mainBot = lerp(H - M - fs(28, 22), H * (PORT ? .55 : .6), showW);
+    let xmax = 100;
+    if (t > 5) xmax = 100 * Math.pow(10, ease(seg(t, 5, Math.min(b1, 7.6))));
+    if (t > b1 + 3.6) xmax = 1000 * Math.pow(10, ease(seg(t, b1 + 3.6, b1 + 6.2)));
+    const reveal = t < 5 ? lerp(0, 100, ease(seg(t, .3, 4.8))) : xmax;
+    const ymax = Math.max(10, PI[Math.min(LIM, Math.floor(xmax))] * 1.14);
+    const X = v => left + v / xmax * (right - left), Y = v => mainBot - v / ymax * (mainBot - top);
+    // axes
+    const tick = fs(13, 10.5);
+    line(left, mainBot, right, mainBot, C.chalkdim, 1.2); line(left, top, left, mainBot, C.chalkdim, 1.2);
+    const xs = niceStep(xmax, PORT ? 4 : 6); for (let v = xs; v <= xmax * 1.0001; v += xs){ const x = X(v); line(x, mainBot, x, mainBot + 5, C.chalkdim, 1);
+      T(fmt(v), x, mainBot + tick + 6, { size: tick, color: C.chalkdim, align: 'center' }); }
+    const ys = niceStep(ymax, 4); for (let v = ys; v <= ymax; v += ys){ const y = Y(v); line(left - 5, y, left, y, C.chalkdim, 1); line(left, y, right, y, C.rule, 1, .5);
+      T(fmt(v), left - 8, y, { size: tick, color: C.chalkdim, align: 'right', base: 'middle' }); }
+    T('primes counted so far', left + 8, top - fs(10, 8), { size: fs(14, 11), color: C.chalkdim });
+    // staircase
+    ctx.save(); ctx.beginPath(); ctx.moveTo(X(0), Y(0)); let c = 0;
+    for (const p of PRIMES){ if (p > reveal) break; ctx.lineTo(X(p), Y(c)); c++; ctx.lineTo(X(p), Y(c)); }
+    ctx.lineTo(X(reveal), Y(c)); ctx.strokeStyle = C.prime; ctx.lineWidth = xmax > 2000 ? 1.6 : 2.2; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore();
+    if (xmax < 160){ let k = 0; for (const p of PRIMES){ if (p > reveal) break; k++; circle(X(p), Y(k), 3.2, { fill: C.prime, alpha: 1 - seg(t, 5, 6) }); } }
+    T('prime staircase', X(reveal) - 6, Y(c) - fs(14, 10), { fam: 'hand', size: fs(28, 17), color: C.prime, align: 'right', alpha: pop(t, 1.5) * (1 - seg(t, b1 - .2, b1 + .3)) });
+    // Gauss's curve
+    if (t > b1 + .3){ const k = ease(seg(t, b1 + .3, b1 + 2.8)); const x1 = 2 + (xmax - 2) * k;
+      ctx.save(); ctx.beginPath(); for (let i = 0; i <= 260; i++){ const x = 2 + (x1 - 2) * i / 260; const y = Y(Li(x)); i ? ctx.lineTo(X(x), y) : ctx.moveTo(X(x), y); }
+      ctx.strokeStyle = C.wave; ctx.lineWidth = 2.4; ctx.stroke(); ctx.restore();
+      const la = pop(t, b1 + 2.4), lx = left + fs(24, 14), ly = top + fs(40, 30);
+      T('Gauss’s smooth curve', lx, ly, { fam: 'hand', size: fs(30, 18), color: C.wave, alpha: la });
+      T('the staircase hides just under it', lx, ly + fs(22, 16), { size: fs(13, 10.5), color: C.chalkdim, alpha: la * seg(t, b1 + 6, b1 + 7) });
+    }
+    // wobble panel
+    if (showW > 0){
+      const pTop = H * (PORT ? .66 : .7), pBot = H - M - fs(20, 16), mid = (pTop + pBot) / 2, half = (pBot - pTop) / 2, sc = half / (WOB.max * 1.1);
+      ctx.save(); ctx.globalAlpha = showW;
+      T('staircase minus curve', left, pTop - fs(8, 6), { size: fs(14, 11), color: C.chalkdim });
+      line(left, mid, right, mid, C.wave, 1.6, .9, [6, 5]);
+      T('the curve', right, mid - 6, { fam: 'hand', size: fs(24, 15), color: C.wave, align: 'right' });
+      const k = ease(seg(t, b2 + 1.4, b2 + 5)); const n = Math.floor(WOB.n * k);
+      ctx.beginPath(); for (let i = 0; i < n; i++){ const x = left + WOB.xs[i] / 10000 * (right - left), y = mid - WOB.d[i] * sc; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = C.prime; ctx.lineWidth = 1.5; ctx.stroke();
+      const qa = pop(t, b2 + 5.6);
+      if (qa > 0){ const ix = Math.floor(WOB.n * .56); const px = left + WOB.xs[ix] / 10000 * (right - left), py = mid - WOB.d[ix] * sc;
+        const tx = left + (right - left) * (PORT ? .12 : .2), ty = pTop + fs(26, 18);
+        ctx.globalAlpha = showW * qa; T('how far can this stray?', tx, ty, { fam: 'hand', size: fs(28, 17), color: C.chalk });
+        arrow(tx + width('how far can this stray?', { fam: 'hand', size: fs(28, 17) }) + 6, ty - fs(6), px, py - 5, C.chalk, qa, .25); }
+      ctx.restore();
+    }
+  } },
+
+/* 4 */ { id: 'music', title: 'Riemann’s idea: primes as music',
+  alt: 'A smooth blue curve has waves added to it one batch at a time. After 300 waves it matches the yellow prime staircase, with steps exactly at the primes.',
+  beats: [
+    'Riemann’s great insight was that this staircase can be rebuilt from a smooth curve plus a series of waves, the way a musical chord is built from pure notes.',
+    'Each wave comes from a special number called a zero of the zeta function. Add the first few waves and the smooth curve begins to ripple.',
+    'Add hundreds, and the sharp steps appear right where the primes are. The zeros carry all the information about the primes.' ],
+  draw(t, B){
+    const b1 = B[1], b2 = B[2];
+    const NT = [0, b1 + .5, b1 + 2.2, b1 + 3.9, b1 + 5.6, b1 + 7.3, b1 + 9.0, b2 + .3, b2 + 2.6, b2 + 4.8];
+    let k = 0; for (let i = 1; i < NT.length; i++) if (t >= NT[i]) k = i;
+    const bl = k ? ease(seg(t, NT[k], NT[k] + 1)) : 1;
+    const A = EF.S[Math.max(0, k - 1)], Bc = EF.S[k];
+    const left = M + fs(30, 24), right = W - M, top = H * (PORT ? .17 : .16), bot = H * (PORT ? .6 : .64);
+    const ymin = -3, ymax = 46, X = x => left + (x - EF.x0) / (EF.x1 - EF.x0) * (right - left), Y = v => bot - (v - ymin) / (ymax - ymin) * (bot - top);
+    // axes and prime ticks
+    line(left, Y(0), right, Y(0), C.chalkfaint, 1);
+    const ta = pop(t, .2, .8);
+    for (const p of PRIMES){ if (p > EF.x1) break; const x = X(p);
+      line(x, Y(0), x, Y(0) + 6, C.prime, 1.6, ta);
+      if (!PORT || p < 20 || p % 2 === 1) T(String(p), x, Y(0) + fs(20, 15), { size: fs(13, 9.5), color: C.prime, align: 'center', alpha: ta * .9 }); }
+    // target weighted staircase
+    ctx.save(); ctx.globalAlpha = .55 * pop(t, .3, 1.2); ctx.beginPath();
+    for (let i = 0; i < EF.n; i++){ const x = X(EF.xs[i]), y = Y(EF.psi[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.strokeStyle = C.prime; ctx.lineWidth = 2.6; ctx.stroke(); ctx.restore();
+    // reconstruction
+    const ca = pop(t, 2.2, 1.4);
+    if (ca > 0){ ctx.save(); ctx.globalAlpha = ca; ctx.beginPath(); const lim = Math.floor(EF.n * ease(seg(t, 2.2, 5)));
+      for (let i = 0; i < lim; i++){ const v = lerp(A[i], Bc[i], bl); const x = X(EF.xs[i]), y = Y(clamp(v, ymin - 2, ymax + 2)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = C.wave; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.stroke(); ctx.restore(); }
+    // labels
+    const count = Math.round(lerp(EF.NS[Math.max(0, k - 1)], EF.NS[k], bl));
+    T('waves added', left, H * .07 + fs(4), { size: fs(14, 11), color: C.chalkdim, base: 'top' });
+    T(String(count), left, H * .07 + fs(24, 20), { fam: 'display', weight: 600, size: fs(42, 24), color: C.wave, base: 'top' });
+    const lx = left + fs(150, 92);
+    T('yellow: the prime staircase', lx, H * .07 + fs(10, 8), { size: fs(14, 11), color: C.prime, base: 'top', alpha: pop(t, .3) });
+    T('blue: smooth curve + waves', lx, H * .07 + fs(30, 23), { size: fs(14, 11), color: C.wave, base: 'top', alpha: ca });
+    // newest wave(s)
+    const pTop = H * (PORT ? .73 : .75), pBot = H * .95, mid = (pTop + pBot) / 2;
+    if (k >= 1){
+      const a = EF.S[k - 1], b = EF.S[k]; let mx = 1e-9; for (let i = 0; i < EF.n; i++) mx = Math.max(mx, Math.abs(b[i] - a[i]));
+      const sc = (pBot - pTop) / 2 / mx * .9, wa = pop(t, NT[k], .6);
+      ctx.save(); ctx.globalAlpha = wa; ctx.beginPath();
+      for (let i = 0; i < EF.n; i++){ const x = X(EF.xs[i]), y = mid - (b[i] - a[i]) * sc; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = C.wave; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+      const n0 = EF.NS[k - 1] + 1, n1 = EF.NS[k];
+      const lbl = n0 === n1 ? `newest wave: from zero no. ${n1}, pitch ${ZEROS[n1 - 1].toFixed(2)}` : `newest waves: from zeros ${n0} to ${n1}, added together`;
+      T(lbl, left, pTop - fs(6, 4), { size: fs(14, 11), color: C.chalkdim, alpha: wa });
+    } else {
+      T('no waves yet, only the smooth curve', left, mid, { fam: 'hand', size: fs(26, 16), color: C.chalkdim, base: 'middle', alpha: ca });
+    }
+  } },
+
+/* 5 */ { id: 'zeros', title: 'Where the zeros live',
+  alt: 'A colour map of Riemann’s zeta function. Dark points where every colour meets are the zeros; all of them sit on one horizontal line exactly halfway across a strip.',
+  beats: [
+    'Riemann’s zeta function turns each point on a flat map of numbers into another number. In this picture, the color at each point shows the direction of the answer.',
+    'Where every color meets at a single point, the function is exactly zero. Those zeros are the notes of the prime music.',
+    'Every zero found so far lies on one straight line, exactly halfway across a narrow strip. The Riemann Hypothesis says they all do, all infinitely many of them.' ],
+  draw(t, B){
+    if (MAP.done < MAP.w) mapWork(14);
+    const b1 = B[1], b2 = B[2];
+    const x0 = PORT ? M + fs(22, 18) : M + fs(46, 30), x1 = W - M, y0 = H * (PORT ? .2 : .16), y1 = H * (PORT ? .66 : .7);
+    const X = tt => x0 + (tt - MAP.tmin) / (MAP.tmax - MAP.tmin) * (x1 - x0), Y = s => y0 + (MAP.smax - s) / (MAP.smax - MAP.smin) * (y1 - y0);
+    const rev = Math.min(ease(seg(t, .3, 3.2)), MAP.done / MAP.w);
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    if (rev > 0) ctx.drawImage(MAP.cv, 0, 0, Math.max(1, MAP.w * rev), MAP.h, x0, y0, (x1 - x0) * rev, y1 - y0);
+    ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.strokeRect(x0, y0, x1 - x0, y1 - y0); ctx.restore();
+    // vertical axis labels (real part)
+    const tk = fs(13, 10);
+    [[2, '2'], [1, '1'], [.5, '½'], [0, '0'], [-1, '−1']].forEach(([s, l]) => T(l, x0 - 8, Y(s), { size: s === .5 ? tk * 1.2 : tk, weight: s === .5 ? 700 : 400, color: s === .5 ? C.chalk : C.chalkdim, align: 'right', base: 'middle' }));
+    T('height up the strip →', x1, y1 + fs(56, 44), { size: tk, color: C.chalkdim, align: 'right' });
+    // legend
+    const la = pop(t, 3);
+    if (la > 0){ const r = fs(15, 11), cx = PORT ? M + r : x1 - fs(170, 120), cy = y0 - fs(32, 24);
+      for (let i = 0; i < 48; i++){ const h = i / 48, n = STOPS.length, xx = h * n, ii = Math.floor(xx) % n, f = xx - Math.floor(xx), e = f * f * (3 - 2 * f), A = STOPS[ii], Bs = STOPS[(ii + 1) % n];
+        ctx.save(); ctx.globalAlpha = la; ctx.fillStyle = `rgb(${A.map((v, j) => Math.round(v + (Bs[j] - v) * e)).join(',')})`;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, h * Math.PI * 2, (h + 1 / 48 + .005) * Math.PI * 2); ctx.closePath(); ctx.fill(); ctx.restore(); }
+      circle(cx, cy, r * .35, { fill: C.board2, alpha: la });
+      T('colour = direction of the answer', cx + r + 8, cy - 2, { size: fs(13, 10.5), color: C.chalkdim, base: 'bottom', alpha: la });
+      T('darker = closer to zero', cx + r + 8, cy + 2, { size: fs(13, 10.5), color: C.chalkdim, base: 'top', alpha: la }); }
+    // strip and critical line
+    const sa = pop(t, b2 + .3, .8);
+    if (sa > 0){ line(x0, Y(0), x1, Y(0), C.chalk, 1.6, sa * .9); line(x0, Y(1), x1, Y(1), C.chalk, 1.6, sa * .9);
+      ctx.save(); ctx.globalAlpha = sa * .12; ctx.fillStyle = C.chalk; ctx.fillRect(x0, Y(1), x1 - x0, Y(0) - Y(1)); ctx.restore();
+      T('the critical strip', x0 + 8, Y(1) - 8, { fam: 'hand', size: fs(26, 16), color: C.chalk, alpha: sa }); }
+    const lp = ease(seg(t, b2 + 1.6, b2 + 3.2));
+    if (lp > 0){ line(x0, Y(.5), lerp(x0, x1, lp), Y(.5), C.chalk, 2.2, 1, [9, 6]); }
+    // zeros
+    const zs = ZEROS.filter(z => z < MAP.tmax);
+    zs.forEach((z, i) => { const at = b1 + .4 + i * .32, a = pop(t, at, .5); if (a <= 0) return; const x = X(z), y = Y(.5);
+      const pulse = RM ? 0 : (Math.sin(WALL * 3 + i) + 1) * .5;
+      circle(x, y, 6 + 10 * (1 - a) + pulse * 1.5, { stroke: C.chalk, w: 2, alpha: a });
+      const lo = i % 2 === 0; T(z.toFixed(2), x, y1 + (lo ? fs(18, 14) : fs(34, 26)), { size: fs(12, 9.5), color: C.chalkdim, align: 'center', alpha: a });
+      if (a > .5) line(x, y1, x, y1 + (lo ? fs(6, 4) : fs(22, 15)), C.chalkfaint, 1, a); });
+    const fa = pop(t, b2 + 4);
+    if (fa > 0){ const lab = 'every zero found so far sits on this line', o = { fam: 'hand', size: fs(28, 16), color: C.prime, align: 'right', base: 'middle', alpha: fa };
+      const lw = width(lab, o), tx = x1 - fs(12, 8), ty = Y(-.62), ph = o.size * 1.25;
+      panel(tx - lw - 12, ty - ph / 2, lw + 24, ph, { fill: rgba(C.board, .88), stroke: rgba(C.prime, .5), r: ph / 2, alpha: fa });
+      T(lab, tx, ty, o);
+      const zt = zs[Math.min(zs.length - 1, PORT ? 1 : 6)]; arrow(tx - lw * .55, ty - ph / 2 - 2, X(zt) + 6, Y(.5) + 10, C.prime, fa, -.2); }
+    TW('Not shown: the zeros at −2, −4, −6 and so on, which are well understood and not part of the question.', M, H - M * .6 - (PORT ? fs(14, 13) : 0), W - 2 * M,
+      { size: fs(12.5, 10), color: C.chalkdim, alpha: pop(t, b2 + 6) });
+  } },
+
+/* 6 */ { id: 'why-line', title: 'Why the line matters',
+  alt: 'Two waves drawn to the same scale: one from a zero on the line grows slowly; one from an imagined zero off the line grows much faster. Then a lane around Gauss’s curve that the prime wobbles must stay inside.',
+  beats: [
+    'Why does one line matter so much? A zero’s position controls how loud its wave gets.',
+    'A zero on the line makes a wave that grows slowly and steadily. A zero off the line would make a wave that grows much faster and drowns out the rest, so the primes would clump in lopsided ways.',
+    'If every zero is on the line, the primes are spread as evenly as they possibly can be, and their wobbles have a guaranteed limit: the staircase stays inside this lane forever.' ],
+  draw(t, B){
+    const b1 = B[1], b2 = B[2]; const xf = ease(seg(t, b2 - .6, b2 + .6));
+    const left = M + fs(30, 22), right = W - M, top = H * .17, bot = H * .85;
+    if (xf < 1){ ctx.save(); ctx.globalAlpha = 1 - xf;
+      const mid = (top + bot) / 2, half = (bot - top) / 2, XM = 1000, sc = half * .95 / Math.pow(XM, .75), g = 14.1347;
+      const X = x => left + Math.log(x) / Math.log(XM) * (right - left);
+      line(left, mid, right, mid, C.chalkfaint, 1);
+      [1, 10, 100, 1000].forEach(v => { const x = X(v); line(x, mid - 4, x, mid + 4, C.chalkdim, 1); T(fmt(v), x, bot + fs(22, 16), { size: fs(13, 10), color: C.chalkdim, align: v === 1 ? 'left' : v === 1000 ? 'right' : 'center' }); });
+      const wave = (sig, color, a0, a1) => { const k = ease(seg(t, a0, a1)); if (k <= 0) return; const xs = Math.exp(Math.log(XM) * k);
+        for (const s of [1, -1]){ ctx.beginPath(); for (let i = 0; i <= 200; i++){ const x = Math.exp(Math.log(xs) * i / 200); const y = mid - s * Math.pow(x, sig) * sc; i ? ctx.lineTo(X(x), y) : ctx.moveTo(X(x), y); }
+          ctx.save(); ctx.strokeStyle = color; ctx.globalAlpha *= .5; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore(); }
+        ctx.beginPath(); for (let i = 0; i <= 900; i++){ const x = Math.exp(Math.log(xs) * i / 900); const y = mid - Math.pow(x, sig) * Math.cos(g * Math.log(x)) * sc; i ? ctx.lineTo(X(x), y) : ctx.moveTo(X(x), y); }
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); };
+      wave(.5, C.wave, b1 + .2, b1 + 4.2);
+      wave(.75, C.warn, b1 + 5, b1 + 9.5);
+      T('two waves, drawn to the same scale', left, H * .09, { fam: 'hand', size: fs(28, 17), color: C.chalkdim, alpha: pop(t, .4) });
+      const ba = pop(t, b1 + 3.6);
+      T('zero on the line: grows like √x', right, mid - Math.pow(XM, .5) * sc - fs(12, 8), { fam: 'hand', size: fs(26, 16), color: C.wave, align: 'right', alpha: ba });
+      const ra = pop(t, b1 + 9);
+      T('a zero off the line (imagined): grows much faster', right, top - fs(10, 6), { fam: 'hand', size: fs(26, 16), color: C.warn, align: 'right', alpha: ra });
+      T('one loud wave would drown out all the others', left + fs(10), bot - fs(8), { size: fs(15, 11), color: C.warn, alpha: pop(t, b1 + 11) });
+      ctx.restore(); }
+    if (xf > 0){ ctx.save(); ctx.globalAlpha = xf;
+      const mid = (top + bot) / 2, half = (bot - top) / 2, YM = laneB(LIM) * 1.12, sc = half / YM;
+      const X = x => left + x / LIM * (right - left), Y = v => mid - v * sc;
+      [-100, 0, 100].forEach(v => T(String(v).replace('-', '−'), left - 6, Y(v), { size: fs(12, 9.5), color: C.chalkdim, align: 'right', base: 'middle' }));
+      [0, 25000, 50000, 75000, 100000].forEach(v => T(fmt(v), X(v), bot + fs(20, 15), { size: fs(12, 9.5), color: C.chalkdim, align: v === 0 ? 'left' : v === LIM ? 'right' : 'center' }));
+      const bp = ease(seg(t, b2 + 1, b2 + 3.4)), xe = 2657 + (LIM - 2657) * bp;
+      if (bp > 0){ ctx.beginPath(); const N = 160;
+        for (let i = 0; i <= N; i++){ const x = 2657 + (xe - 2657) * i / N; ctx.lineTo(X(x), Y(laneB(x))); }
+        for (let i = N; i >= 0; i--){ const x = 2657 + (xe - 2657) * i / N; ctx.lineTo(X(x), Y(-laneB(x))); }
+        ctx.closePath(); ctx.fillStyle = rgba(C.ok, .14); ctx.fill(); ctx.strokeStyle = rgba(C.ok, .75); ctx.lineWidth = 1.4; ctx.stroke(); }
+      line(left, mid, right, mid, C.wave, 1.6, .9, [6, 5]);
+      T('Gauss’s curve', left + 6, mid - 8, { fam: 'hand', size: fs(22, 14), color: C.wave });
+      const dp = ease(seg(t, b2 + 3.4, b2 + 7)), n = Math.floor(LANE.n * dp);
+      ctx.beginPath(); for (let i = 0; i < n; i++){ const x = X(LANE.xs[i]), y = Y(LANE.d[i]); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.strokeStyle = C.prime; ctx.lineWidth = 1.6; ctx.stroke();
+      T('yellow: the prime staircase’s wobble around the curve', right - fs(8), mid + half * .62, { size: fs(14, 10.5), color: C.prime, align: 'right', alpha: pop(t, b2 + 6) });
+      TW('If the hypothesis is true, the wobble stays inside this lane forever', W / 2, H * (PORT ? .05 : .09), W - 2 * M, { fam: 'hand', size: fs(28, 16), color: C.ok, align: 'center', alpha: pop(t, b2 + 2.6) });
+      T('Lane: √x · ln x ÷ 8π, from x = 2,657 on (Schoenfeld, 1976)', right, top + fs(4), { size: fs(12, 9.5), color: C.chalkdim, align: 'right', alpha: pop(t, b2 + 4) });
+      ctx.restore(); }
+  } },
+
+/* 7 */ { id: 'history', title: '167 years of trying',
+  alt: 'A timeline from 1859 to 2026: Riemann’s guess, the prime number theorem, Hilbert’s list, Hardy, Conrey, the Clay prize, ten trillion zeros checked, Atiyah’s failed claim, and the 2026 claim.',
+  beats: [
+    'Over the next century and a half, mathematicians chipped away at the problem. In 1914 G. H. Hardy proved that infinitely many zeros lie on the line. Later work showed that at least 40% of them do.',
+    'In 2000 the Clay Mathematics Institute offered a million dollars for a proof. Four years later, computers had checked the first ten trillion zeros. Every one was on the line.',
+    'But no amount of checking is a proof, because there are infinitely many zeros. Many proofs were announced over the years. None held up, until perhaps now.' ],
+  draw(t, B){
+    const b0 = 0, b1 = B[1], b2 = B[2];
+    const ms = [
+      [1859, 'Riemann makes his guess', b0 + .4], [1896, 'Prime number theorem proved', b0 + 2.2], [1900, 'Hilbert lists it as a top problem', b0 + 4],
+      [1914, 'Hardy: infinitely many zeros on the line', b0 + 6.4], [1989, 'Conrey: at least 40% on the line', b0 + 11],
+      [2000, 'Clay offers $1 million', b1 + .3], [2004, 'First 10 trillion zeros checked', b1 + 4.6],
+      [2018, 'Atiyah’s claimed proof fails', b2 + 5], [2026, 'A claimed proof, checked by computer', b2 + 7.2] ];
+    const n = ms.length;
+    if (!PORT){
+      const ly = H * .45, x0 = M + W * .065, x1 = W - M - W * .065, sp = (x1 - x0) / (n - 1), tw = sp * 1.75;
+      const lp = ease(seg(t, 0, 1.2)); line(x0 - W * .03, ly, lerp(x0 - W * .03, x1 + W * .03, lp), ly, C.chalkdim, 2);
+      ms.forEach(([yr, txt, at], i) => { const a = pop(t, at, .6); if (a <= 0) return; const x = x0 + i * sp, up = i % 2 === 0, last = i === n - 1;
+        const col = last ? C.ok : C.chalk;
+        circle(x, ly, last ? 8 : 6, { fill: last ? C.ok : C.chalk, alpha: a });
+        if (last && !RM) circle(x, ly, 8 + 10 * ((WALL * .8) % 1), { stroke: C.ok, w: 1.5, alpha: a * (1 - (WALL * .8) % 1) });
+        const o = { size: fs(15, 11), color: C.chalkdim, align: 'center' }, L = lines(txt, tw, o), lh = o.size * 1.25, ysz = fs(26, 16);
+        ctx.save(); ctx.globalAlpha = a;
+        if (up){ line(x, ly - 10, x, ly - 26, C.chalkfaint, 1); const by = ly - 34 - (L.length - 1) * lh;
+          T(String(yr), x, by - lh - 4, { fam: 'display', weight: 600, size: ysz, color: col, align: 'center' }); L.forEach((s, j) => T(s, x, by + j * lh, o)); }
+        else { line(x, ly + 10, x, ly + 26, C.chalkfaint, 1); T(String(yr), x, ly + 30 + ysz, { fam: 'display', weight: 600, size: ysz, color: col, align: 'center' });
+          L.forEach((s, j) => T(s, x, ly + 34 + ysz + lh * (j + .9), o)); }
+        ctx.restore(); });
+    } else {
+      const lx = W * .14, y0 = H * .05, y1 = H * .78, sp = (y1 - y0) / (n - 1);
+      line(lx, y0 - 8, lx, lerp(y0 - 8, y1 + 8, ease(seg(t, 0, 1.2))), C.chalkdim, 2);
+      ms.forEach(([yr, txt, at], i) => { const a = pop(t, at, .6); if (a <= 0) return; const y = y0 + i * sp, last = i === n - 1;
+        circle(lx, y, last ? 6.5 : 5, { fill: last ? C.ok : C.chalk, alpha: a });
+        T(String(yr), lx + 14, y, { fam: 'display', weight: 600, size: fs(22, 15), color: last ? C.ok : C.chalk, base: 'middle', alpha: a });
+        TW(txt, lx + 14 + fs(64, 44), y - fs(8, 6), W - M - (lx + 14 + fs(64, 44)), { size: fs(15, 11.5), color: C.chalkdim, alpha: a, base: 'middle', lh: fs(17, 13) }); });
+    }
+    const ca = pop(t, b1 + 5.4, .6);
+    if (ca > 0){ const k = ease(seg(t, b1 + 5.4, b1 + 8)); const v = k >= 1 ? 1e13 : Math.pow(10, 13 * k);
+      const y = H * (PORT ? .87 : .88), sz = fs(PORT ? 19 : 24, 14);
+      if (PORT){ T(`Zeros checked: ${fmt(v)}${k >= 1 ? '+' : ''}`, W / 2, y, { weight: 700, size: sz, color: C.chalk, align: 'center', alpha: ca });
+        T('Found off the line: 0', W / 2, y + sz * 1.4, { weight: 700, size: sz, color: C.ok, align: 'center', alpha: ca }); }
+      else T(`Zeros checked by computer: ${fmt(v)}${k >= 1 ? '+' : ''}   ·   Found off the line: 0`, W / 2, y, { weight: 700, size: sz, color: C.chalk, align: 'center', alpha: ca }); }
+  } },
+
+/* 8 */ { id: 'claim', title: 'November 2026: two claims in one day',
+  alt: 'Two cards. Left: Levent Alpöge and Claude, a proof written in Lean, about 17 million lines. Right: Alessandro Masullo, a 940-page human-written draft shared by Ravi Vakil, still being revised.',
+  beats: [
+    'On November 20, 2026, Levent Alpöge, a mathematician at the AI company Anthropic, announced that he and Claude, Anthropic’s AI model, had found a proof.',
+    'It isn’t a paper. It’s a program written in Lean, a computer language for proofs, reported at around 17 million lines. His note says the method also covers a broader, generalized version of the hypothesis.',
+    'The same day, Stanford’s Ravi Vakil posted a separate 940-page draft by Alessandro Masullo, written without AI, that claims the generalized version. Experts say that draft is still being revised.' ],
+  draw(t, B){
+    const b1 = B[1], b2 = B[2]; const gap = W * .03;
+    const cA = PORT ? [M, H * .03, W - 2 * M, H * .5] : [M, H * .08, (W - 2 * M - gap) / 2, H * .84];
+    const cB = PORT ? [M, H * .555, W - 2 * M, H * .425] : [M + (W - 2 * M + gap) / 2, H * .08, (W - 2 * M - gap) / 2, H * .84];
+    const pad = fs(22, 13);
+    const cardText = (c, a, chip, chipCol, title, sub, items) => {
+      const [x, y, w, h] = c; panel(x, y, w, h, { alpha: a, stroke: rgba(chipCol, .55) });
+      ctx.save(); ctx.globalAlpha *= a; let yy = y + pad + fs(14, 11);
+      T(chip, x + pad, yy, { size: fs(13, 10.5), weight: 700, color: chipCol });
+      yy += fs(36, 24); T(title, x + pad, yy, { fam: 'display', weight: 600, size: fs(30, 17) });
+      yy += fs(26, 17); T(sub, x + pad, yy, { size: fs(15, 11.5), color: C.chalkdim });
+      yy += fs(22, 12);
+      items.forEach(([txt, at]) => { const ia = pop(t, at, .5); if (ia <= 0) return; const o = { size: fs(17, 12), lh: fs(23, 15.5), alpha: ia };
+        yy += fs(14, 6); circle(x + pad + 3, yy - o.size * .32, 3, { fill: chipCol, alpha: ia });
+        yy += TW(txt, x + pad + 16, yy, w - pad * 2 - 16, o) - o.lh + o.lh * .2; yy += o.lh * .8; });
+      ctx.restore(); return yy; };
+    const aA = pop(t, .3, .7);
+    const yEnd = cardText(cA, aA, '20 NOVEMBER 2026 · ANTHROPIC', C.wave, 'Levent Alpöge + Claude', 'a mathematician working with an AI model', [
+      ['Announces a proof of the Riemann Hypothesis', 2.5], ['Written in Lean, a language computers can check', b1 + 2.4],
+      ['About 17 million lines of code', b1 + 6.6], ['Note says the method also covers the generalized version', b1 + 10] ]);
+    // code stream (landscape only)
+    if (!PORT && t > b1 + 2.4){ const [x, y, w, h] = cA, zTop = Math.max(yEnd + fs(12), y + h * .62), zBot = y + h - pad;
+      if (zBot - zTop > 30){ ctx.save(); ctx.beginPath(); ctx.rect(x + pad, zTop, w - 2 * pad, zBot - zTop); ctx.clip();
+        const rowH = 7, off = ((t - b1) * 26) % rowH, sa = pop(t, b1 + 2.4, 1);
+        for (let r = -1; r * rowH < zBot - zTop + rowH; r++){ const idx = r + Math.floor((t - b1) * 26 / rowH); let xx = x + pad + ((idx * 37) % 5) * 10;
+          for (let s = 0; s < 4; s++){ const ww = 12 + ((idx * 13 + s * 29) % 60); if (xx + ww > x + w - pad) break;
+            ctx.fillStyle = rgba(s === 0 ? C.prime : C.wave, .28 * sa); ctx.fillRect(xx, zBot - (r * rowH + off), ww, 3); xx += ww + 7; } }
+        ctx.restore(); } }
+    const aB = pop(t, b2 + .2, .7);
+    if (aB > 0){ cardText(cB, aB, '20 NOVEMBER 2026 · STANFORD', C.prime, 'Alessandro Masullo', 'draft shared by Ravi Vakil', [
+      ['940 pages, written without AI', b2 + 3], ['Claims the generalized version', b2 + 6.5], ['Still being revised', b2 + 9.5] ]);
+      if (!PORT){ const [x, y, w, h] = cB, sx = x + w - pad - fs(90), sy = y + h - pad;
+        for (let i = 0; i < 14; i++){ const a = pop(t, b2 + 3 + i * .06, .3); panel(sx + (i % 2) * 3, sy - i * 6 - 10, fs(90), 10, { r: 2, alpha: a * aB, fill: C.chalk, stroke: C.rule }); } } }
+    else { panel(...cB, { alpha: .25, fill: 'rgba(0,0,0,0)', stroke: C.rule }); }
+  } },
+
+/* 9 */ { id: 'checking', title: 'Checking a proof no one can read',
+  alt: 'A stack of 250,000 pages rises about 25 metres beside an eight-storey building. Proof steps stream through Lean’s checker and come out ticked. A checklist shows two checks done and two still open.',
+  beats: [
+    'Written out for people, the proof would run past 250,000 pages. Printed on single sheets, the stack would stand about 25 meters, or 80 feet, tall. Nobody can read it all.',
+    'That’s where Lean comes in. It works like a tireless proofreader: a small, trusted core checks every logical step, so no one has to read 17 million lines to know that each step follows from the last.',
+    'On November 21, the teams behind Lean and its math library, Mathlib, reported that the proof passes Lean’s checker and several independent ones, and that it proves the standard statement of the hypothesis, not a look-alike with altered definitions.',
+    'What’s missing is understanding. Kevin Buzzard of Imperial College London said nobody yet understands what the proof actually shows. Mathematicians want to know why it’s true, not only that it is.' ],
+  draw(t, B){
+    const [b0, b1, b2, b3] = B;
+    // left: the stack beside a building
+    const L = PORT ? [M, H * .05, W * .44 - M, H * .44] : [M, H * .08, W * .3, H * .84];
+    const ground = L[1] + L[3] - fs(26, 18), sky = L[1] + fs(36, 26), mPerPx = 27 / (ground - sky), px = m => m / mPerPx;
+    line(L[0], ground, L[0] + L[2], ground, C.chalkdim, 1.5);
+    const bw = L[2] * .38, bx = L[0] + L[2] * .08;
+    ctx.save(); ctx.strokeStyle = rgba(C.chalk, .55); ctx.lineWidth = 1.4; ctx.strokeRect(bx, ground - px(25), bw, px(25));
+    for (let f = 1; f < 8; f++) line(bx, ground - px(25) * f / 8, bx + bw, ground - px(25) * f / 8, C.chalkfaint, 1, .7);
+    for (let f = 0; f < 8; f++) for (let wv = 0; wv < 3; wv++) ctx.strokeRect(bx + bw * (.14 + wv * .27), ground - px(25) * (f + .72) / 8, bw * .16, px(25) / 8 * .4);
+    ctx.restore();
+    T('8 storeys', bx + bw / 2, ground + fs(18, 14), { size: fs(13, 10), color: C.chalkdim, align: 'center' });
+    // person for scale
+    const ppx = bx + bw + L[2] * .1, ph = px(1.75);
+    circle(ppx, ground - ph + ph * .1, ph * .1, { stroke: C.chalk, w: 1.4 }); line(ppx, ground - ph * .8, ppx, ground - ph * .4, C.chalk, 1.4);
+    line(ppx, ground - ph * .4, ppx - ph * .12, ground, C.chalk, 1.4); line(ppx, ground - ph * .4, ppx + ph * .12, ground, C.chalk, 1.4);
+    const sx = ppx + L[2] * .1, sw = L[2] * .2, gh = px(25) * ease(seg(t, .6, 6));
+    ctx.save(); ctx.fillStyle = rgba(C.chalk, .9); ctx.fillRect(sx, ground - gh, sw, gh);
+    ctx.strokeStyle = rgba(C.board2, .5); ctx.lineWidth = 1; for (let yy = ground - 3; yy > ground - gh; yy -= 3){ ctx.beginPath(); ctx.moveTo(sx, yy); ctx.lineTo(sx + sw, yy); ctx.stroke(); } ctx.restore();
+    const sa = pop(t, 5.5);
+    T('250,000+ pages', sx + sw / 2, ground - gh - fs(30, 22), { fam: 'display', weight: 600, size: fs(20, 13), color: C.prime, align: 'center', alpha: sa });
+    T('about 25 m (80 ft)', sx + sw / 2, ground - gh - fs(10, 8), { size: fs(14, 10), color: C.chalkdim, align: 'center', alpha: sa });
+    // right: Lean pipeline
+    const R = PORT ? [W * .48, H * .05, W * .52 - M, H * .44] : [W * .38 + M, H * .08, W * .62 - 2 * M, H * .36];
+    const pa = pop(t, b1, .8);
+    if (pa > 0){ ctx.save(); ctx.globalAlpha = pa;
+      const bw2 = R[2] * (PORT ? .4 : .24), bx2 = R[0] + (R[2] - bw2) / 2, by2 = R[1] + R[3] * .22, bh2 = R[3] * .52;
+      const rows = 6, rh = bh2 / rows, speed = 70, tt = t - b1;
+      ctx.save(); ctx.beginPath(); ctx.rect(R[0], by2, R[2], bh2); ctx.clip();
+      for (let r = 0; r < rows; r++){ const y = by2 + r * rh + rh * .35;
+        for (let j = 0; j < 12; j++){ const len = 18 + ((r * 7 + j * 13) % 5) * 9; let x = R[0] - 120 + ((tt * speed + j * 64 + r * 23) % (R[2] + 160));
+          const out = x > bx2 + bw2; const inBox = x + len > bx2 && x < bx2 + bw2;
+          ctx.fillStyle = out ? rgba(C.ok, .85) : rgba(C.wave, inBox ? .25 : .7); ctx.fillRect(x, y, len, Math.max(3, rh * .28));
+          if (out && x > bx2 + bw2 + 6) { ctx.save(); ctx.strokeStyle = C.ok; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x + len + 5, y + 2); ctx.lineTo(x + len + 8, y + 5); ctx.lineTo(x + len + 13, y - 2); ctx.stroke(); ctx.restore(); } } }
+      ctx.restore();
+      panel(bx2, by2 - 6, bw2, bh2 + 12, { fill: rgba(C.board, .95), stroke: C.chalk, w: 1.6, r: 10 });
+      T('Lean', bx2 + bw2 / 2, by2 + bh2 / 2 - fs(6, 4), { fam: 'display', weight: 600, size: fs(26, 15), align: 'center', base: 'middle' });
+      T('checker', bx2 + bw2 / 2, by2 + bh2 / 2 + fs(18, 12), { size: fs(14, 10), color: C.chalkdim, align: 'center', base: 'middle' });
+      if (PORT){ T('Lean checks every step', R[0] + R[2] / 2, by2 + bh2 + fs(34, 24), { fam: 'hand', size: fs(24, 15), color: C.ok, align: 'center' }); }
+      else { T('proof steps in', R[0], by2 - fs(14, 10), { fam: 'hand', size: fs(24, 14), color: C.wave });
+        T('each one checked', R[0] + R[2], by2 - fs(14, 10), { fam: 'hand', size: fs(24, 14), color: C.ok, align: 'right' }); }
+      ctx.restore(); }
+    // checklist
+    const Lx = PORT ? M : W * .38 + M, Ly = PORT ? H * .56 : H * .5, Lw = PORT ? W - 2 * M : W * .62 - 2 * M, rowH = PORT ? H * .105 : H * .115;
+    const rowsC = [
+      [true, 'Every step checks out', 'Lean’s checker and several independent checkers · 21 Nov', b2 + .5],
+      [true, 'It proves the real statement', 'matches Mathlib’s definition of the hypothesis · 21 Nov', b2 + 6],
+      [false, 'People understand why it works', 'not yet', b3 + 2],
+      [false, 'Peer review and acceptance', 'not yet', b3 + 3.5] ];
+    rowsC.forEach(([ok, a1, a2, at], i) => { const a = pop(t, at, .5); if (a <= 0) return; const y = Ly + i * rowH, r = fs(13, 9);
+      ctx.save(); ctx.globalAlpha = a;
+      if (ok) check(Lx + r, y + r, r, C.ok, ease(seg(t, at, at + .8))); else pending(Lx + r, y + r, r);
+      T(a1, Lx + r * 2 + 12, y + r * .55, { weight: 700, size: fs(18, 12.5), color: ok ? C.chalk : C.chalkdim, base: 'middle' });
+      TW(a2, Lx + r * 2 + 12, y + r * .55 + fs(22, 15), Lw - r * 2 - 12, { size: fs(14, 10.5), color: ok ? C.ok : C.chalkdim, base: 'middle', lh: fs(17, 12.5) });
+      ctx.restore(); });
+  } },
+
+/* 10 */ { id: 'meaning', title: 'What it would mean',
+  alt: 'Four cards: prime numbers (hundreds of results become facts), your passwords and bank card (encryption unaffected), mathematics itself (a proof too long to read), and AI as a research partner.',
+  beats: [
+    'If the proof holds, hundreds of published results that begin by assuming the Riemann Hypothesis become solid facts, including precise limits on how the primes are spread.',
+    'It does not break the encryption that protects your bank card. That security rests on how hard it is to split huge numbers into their prime factors, and this proof offers no shortcut. Most mathematicians already assumed the hypothesis was true.',
+    'It would be the most dramatic case yet of a major proof that no person can read in full. Mathematicians may spend years drawing out the ideas inside it.',
+    'And it would mark AI as a working partner on the hardest problems in mathematics, moving the challenge from finding proofs to checking and understanding them.' ],
+  draw(t, B){
+    const cards = [
+      ['Prime numbers', 'Hundreds of results that assume the hypothesis become facts.', C.prime, 'stairs'],
+      ['Your passwords and bank card', 'Encryption is unaffected. No shortcut to cracking codes.', C.ok, 'lock'],
+      ['Mathematics itself', 'A landmark proof too long for anyone to read in full.', C.chalk, 'pages'],
+      ['AI and research', 'AI as a partner. The hard part becomes checking and explaining.', C.wave, 'ai'] ];
+    const cur = B.filter(b => t >= b).length - 1;
+    cards.forEach(([title, body, col, icon], i) => {
+      const a = pop(t, B[i] + .2, .6); if (a <= 0) return;
+      let x, y, w, h;
+      if (PORT){ x = M; w = W - 2 * M; h = H * .225; y = H * .03 + i * (h + H * .015); }
+      else { const gap = W * .025; w = (W - 2 * M - gap) / 2; h = H * .41; x = M + (i % 2) * (w + gap); y = H * .07 + Math.floor(i / 2) * (h + H * .04); }
+      panel(x, y, w, h, { alpha: a, stroke: i === cur ? col : C.rule, w: i === cur ? 1.6 : 1 });
+      ctx.save(); ctx.globalAlpha *= a;
+      const isz = PORT ? h * .5 : Math.min(h * .4, w * .2), ix = x + fs(22, 14), iy = PORT ? y + (h - isz) / 2 : y + fs(22, 14);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (icon === 'stairs'){ ctx.globalAlpha *= .9; line(ix, iy + isz * .15, ix + isz, iy - isz * .05 + isz * .15, C.ok, 1.4, .8); line(ix, iy + isz * .95, ix + isz, iy + isz * .75, C.ok, 1.4, .8);
+        ctx.beginPath(); ctx.moveTo(ix, iy + isz * .8); for (let s = 0; s < 5; s++){ const sx = ix + isz * (s + 1) / 5.5; ctx.lineTo(sx, iy + isz * (.8 - s * .12)); ctx.lineTo(sx, iy + isz * (.8 - (s + 1) * .12)); } ctx.lineTo(ix + isz, iy + isz * .2); ctx.stroke(); }
+      else if (icon === 'lock'){ rrect(ix + isz * .15, iy + isz * .45, isz * .7, isz * .5, 6); ctx.stroke(); ctx.beginPath(); ctx.arc(ix + isz * .5, iy + isz * .45, isz * .22, Math.PI, 0); ctx.stroke(); circle(ix + isz * .5, iy + isz * .68, isz * .05, { fill: col }); }
+      else if (icon === 'pages'){ for (let p = 0; p < 4; p++){ ctx.save(); ctx.globalAlpha *= .5 + p * .15; rrect(ix + p * isz * .07, iy + isz * .05 + p * isz * .06, isz * .6, isz * .75, 3); ctx.stroke(); ctx.restore(); }
+        T('?', ix + isz * .5, iy + isz * .62, { fam: 'display', weight: 600, size: isz * .45, color: col, align: 'center', base: 'middle' }); }
+      else { circle(ix + isz * .36, iy + isz * .5, isz * .3, { stroke: C.chalk, w: 2 }); circle(ix + isz * .64, iy + isz * .5, isz * .3, { stroke: col, w: 2 });
+        const sx = ix + isz * .5, sy = iy + isz * .5, r = isz * .12; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.quadraticCurveTo(sx, sy, sx + r, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + r); ctx.quadraticCurveTo(sx, sy, sx - r, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - r); ctx.fill(); }
+      const tx = PORT ? ix + isz + fs(18, 12) : ix, tw = x + w - tx - fs(20, 12);
+      let ty = PORT ? y + h * .3 : iy + isz + fs(34, 22);
+      ty += TW(title, tx, ty, tw, { fam: 'display', weight: 600, size: fs(26, 14.5), lh: fs(30, 17) }) + fs(4, 2);
+      TW(body, tx, ty, tw, { size: fs(17, 11.5), color: C.chalkdim, lh: fs(23, 14.5) });
+      ctx.restore(); });
+  } },
+
+/* 11 */ { id: 'status', title: 'Where things stand',
+  alt: 'A status board as of 22 November 2026: claimed, every step computer-checked, proves the real statement; not yet understood by people, not yet peer reviewed, Clay prize years away. Zeros keep rising along the critical line.',
+  beats: [
+    'As of November 22, 2026, this is a claimed proof that has passed every computer check so far. It has not been through peer review, and nobody yet understands how it works.',
+    'The Clay Institute’s rules call for a published proof and two years of general acceptance before any prize is awarded, so that decision is a long way off.',
+    'Either way, a question that has stood since 1859 may finally have its answer: the primes, scattered as they look, follow a hidden order that is as tight as it could possibly be.' ],
+  draw(t, B){
+    const [b0, b1, b2] = B;
+    const items = [
+      [1, 'Proof claimed', '20 Nov 2026', b0 + .4], [1, 'Every step computer-checked', '21 Nov', b0 + 1.3], [1, 'Proves the real statement', '21 Nov', b0 + 2.2],
+      [0, 'Understood by people', 'in progress', b0 + 6.5], [0, 'Peer review and acceptance', 'not yet', b0 + 8], [0, 'Clay Prize', 'publication + 2 years', b1 + .6] ];
+    const lx = M + fs(6), lw = PORT ? W - 2 * M - fs(6) : W * .58, ly = PORT ? H * .05 : H * .1, rh = PORT ? H * .09 : H * .118;
+    items.forEach(([ok, a1, a2, at], i) => { const a = pop(t, at, .5); if (a <= 0) return; const y = ly + i * rh, r = fs(14, 10);
+      ctx.save(); ctx.globalAlpha = a;
+      if (ok) check(lx + r, y + r, r, C.ok, ease(seg(t, at, at + .8))); else pending(lx + r, y + r, r);
+      T(a1, lx + r * 2 + 14, y + r, { weight: 700, size: fs(20, 13), color: ok ? C.chalk : C.chalkdim, base: 'middle' });
+      T(a2, lx + lw, y + r, { size: fs(15, 11), color: ok ? C.ok : C.chalkdim, base: 'middle', align: 'right' });
+      line(lx, y + rh - rh * .2, lx + lw, y + rh - rh * .2, C.rule, 1, .8);
+      ctx.restore(); });
+    // the critical line, with zeros rising forever
+    const sp = RM ? 0 : WALL * 26;
+    if (!PORT){ const cx = W * .8, top = H * .08, bot = H * .9;
+      line(cx, top, cx, bot, C.chalk, 2, .9, [8, 6]); T('½', cx + 12, bot, { fam: 'display', weight: 600, size: fs(22, 14), color: C.chalkdim });
+      ctx.save(); ctx.beginPath(); ctx.rect(cx - 40, top, 80, bot - top); ctx.clip();
+      for (let i = 0; i < 300; i++){ const y = bot - ((ZEROS[i] * 9 + sp) % (ZEROS[299] * 9)) ; if (y < top - 10 || y > bot + 10) continue;
+        const fade = Math.min(seg(y, top, top + 50), seg(bot - y, 0, 40)); circle(cx, y, 4, { fill: C.prime, alpha: fade }); }
+      ctx.restore();
+      T('…and on, forever?', cx - 16, top + fs(14), { fam: 'hand', size: fs(26, 15), color: C.prime, align: 'right', alpha: pop(t, b2 + 1) }); }
+    else { const cy = H * .82, l = M, r = W - M;
+      line(l, cy, r, cy, C.chalk, 2, .9, [8, 6]); T('½', l, cy + fs(22, 16), { fam: 'display', weight: 600, size: fs(18, 13), color: C.chalkdim });
+      ctx.save(); ctx.beginPath(); ctx.rect(l, cy - 20, r - l, 40); ctx.clip();
+      for (let i = 0; i < 300; i++){ const x = l + ((ZEROS[i] * 6 + sp) % (ZEROS[299] * 6)); if (x > r + 10) continue; circle(x, cy, 3.5, { fill: C.prime, alpha: Math.min(seg(x, l, l + 30), seg(r - x, 0, 30)) }); }
+      ctx.restore();
+      T('…and on, forever?', r, cy - fs(18, 14), { fam: 'hand', size: fs(24, 15), color: C.prime, align: 'right', alpha: pop(t, b2 + 1) }); }
+    const fa = pop(t, b2 + 3);
+    if (!PORT) T('as of 22 November 2026', lx, H * .93, { fam: 'hand', size: fs(26, 15), color: C.chalkdim, alpha: fa });
+  } }
+];
+
+/* timing: each narration beat gets time to be read (or spoken) */
+const words = s => s.split(/\s+/).length;
+let TOTAL = 0;
+SCENES.forEach(sc => { sc.b = []; let t = 0;
+  sc.beats.forEach(s => { sc.b.push(t); t += Math.max(5, words(s) / 2.8 + .9); });
+  sc.dur = t + 1; sc.start = TOTAL; TOTAL += sc.dur; if (sc.init) sc.init(sc.b); });
+
+/* ---------------- player ---------------- */
+const $ = id => document.getElementById(id);
+const st = { i: 0, t: 0, playing: false, beat: -1, hold: 0, voice: false, speaking: false, started: false };
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+let speakToken = 0, speakTimer = null;
+
+function sayText(s){ return s.replace(/×/g, ' times ').replace(/\$1 million/g, 'one million dollars').replace(/·/g, ','); }
+function speak(text){
+  if (!synth) return; stopSpeech(); const tok = ++speakToken; st.speaking = true;
+  const parts = sayText(text).match(/[^.!?:]+[.!?:]?/g) || [text];
+  const voices = synth.getVoices(); const v = voices.find(v => /en[-_](US|GB)/i.test(v.lang) && /natural|google|samantha|daniel/i.test(v.name)) || voices.find(v => /^en/i.test(v.lang));
+  parts.forEach((p, k) => { const u = new SpeechSynthesisUtterance(p.trim()); if (v) u.voice = v; u.rate = 1; u.pitch = 1;
+    if (k === parts.length - 1){ u.onend = u.onerror = () => { if (tok === speakToken) st.speaking = false; }; }
+    synth.speak(u); });
+  clearTimeout(speakTimer); speakTimer = setTimeout(() => { if (tok === speakToken) st.speaking = false; }, (words(text) / 1.6 + 4) * 1000);
+}
+function stopSpeech(){ speakToken++; st.speaking = false; clearTimeout(speakTimer); if (synth) synth.cancel(); }
+
+/* chapters list + progress */
+const chapEl = $('chapters'), progEl = $('progress');
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+SCENES.forEach((sc, i) => {
+  const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
+  b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span>${sc.title}</span><span class="d">${mmss(sc.dur)}</span>`;
+  b.addEventListener('click', () => { goTo(i); if (!st.playing) render(); }); li.appendChild(b); chapEl.appendChild(li); sc.btn = b;
+  const s = document.createElement('button'); s.type = 'button'; s.className = 'seg'; s.style.flexGrow = sc.dur; s.setAttribute('aria-label', `Chapter ${i + 1}: ${sc.title}`);
+  s.innerHTML = '<i></i>'; s.addEventListener('click', e => { const r = s.getBoundingClientRect(); goTo(i); st.t = clamp((e.clientX - r.left) / r.width) * sc.dur; st.beat = -1; updateBeat(true); });
+  progEl.appendChild(s); sc.seg = s.firstChild; });
+
+function renderCaption(){
+  const sc = SCENES[st.i];
+  $('chapno').textContent = `Chapter ${st.i + 1} of ${SCENES.length}`; $('ctitle').textContent = sc.title;
+  const p = $('narr'); p.innerHTML = '';
+  sc.beats.forEach((s, k) => { const sp = document.createElement('span'); sp.className = 'beat future'; sp.textContent = s + ' ';
+    sp.addEventListener('click', () => { st.t = sc.b[k]; st.hold = 0; st.beat = -1; updateBeat(true); }); p.appendChild(sp); });
+  cv.setAttribute('aria-label', sc.alt);
+  SCENES.forEach((s, k) => s.btn.setAttribute('aria-current', k === st.i ? 'true' : 'false'));
+}
+function updateBeat(force){
+  const sc = SCENES[st.i]; let b = 0; for (let k = 0; k < sc.b.length; k++) if (st.t >= sc.b[k] - 1e-6) b = k;
+  if (b === st.beat && !force) return; st.beat = b;
+  [...$('narr').children].forEach((sp, k) => { sp.className = 'beat ' + (k < b ? 'past' : k === b ? 'current' : 'future'); });
+  if (st.playing && st.voice) speak(sc.beats[b]); else if (force) stopSpeech();
+}
+function goTo(i, keep){
+  st.i = clamp(i, 0, SCENES.length - 1); st.t = 0; st.hold = 0; st.beat = -1; stopSpeech();
+  renderCaption(); updateBeat(); try { history.replaceState(null, '', '#' + SCENES[st.i].id); } catch (e) {}
+  $('bigPlay').hidden = !(st.i === 0 && !st.started);
+  if (!keep) syncUI();
+}
+function setPlaying(p){
+  st.playing = p;
+  if (p){ st.started = true; $('bigPlay').hidden = true;
+    const sc = SCENES[st.i]; if (st.i === SCENES.length - 1 && st.t >= sc.dur){ goTo(0, true); }
+    if (st.voice) speak(SCENES[st.i].beats[Math.max(0, st.beat)]); }
+  else stopSpeech();
+  syncUI(); }
+function syncUI(){
+  $('playLabel').textContent = st.playing ? 'Pause' : 'Play';
+  $('playIcon').innerHTML = st.playing ? '<path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
+  $('play').setAttribute('aria-label', st.playing ? 'Pause' : 'Play');
+}
+function advance(dt){
+  const sc = SCENES[st.i];
+  if (st.t < sc.dur){
+    let nt = st.t + dt;
+    if (st.voice && st.speaking){ const nb = sc.b.find(b => b > st.t + 1e-6) ?? sc.dur; if (nt >= nb) nt = Math.max(st.t, nb - .001); }
+    st.t = Math.min(nt, sc.dur); updateBeat();
+  } else {
+    st.hold += dt;
+    if (st.hold > 1.2 && !(st.voice && st.speaking)){
+      if (st.i < SCENES.length - 1) goTo(st.i + 1, true); else { st.playing = false; stopSpeech(); syncUI(); $('bigPlayLabel').textContent = 'Watch again'; $('bigPlay').hidden = false; }
+    }
+  }
+}
+
+/* sizing */
+function resize(){
+  const r = stage.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
+  DPR = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  PORT = W / H < 1.05; K = PORT ? W / 520 : Math.min(W / 1000, H / 562); M = PORT ? Math.max(14, W * .05) : W * .045;
+  buildBg(); mapSetup(); render(); }
+new ResizeObserver(resize).observe(stage);
+
+function render(){
+  const sc = SCENES[st.i];
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.globalAlpha = 1;
+  if (BG) ctx.drawImage(BG, 0, 0, W, H);
+  sc.draw(RM ? Math.max(st.t, sc.dur) : st.t, sc.b, sc.dur);
+  const el = sc.start + Math.min(st.t, sc.dur);
+  SCENES.forEach((s, k) => { s.seg.style.width = k < st.i ? '100%' : k > st.i ? '0%' : (Math.min(st.t, s.dur) / s.dur * 100) + '%'; });
+  $('clock').textContent = `${mmss(el)} / ${mmss(TOTAL)}`;
+}
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now; if (!RM) WALL += dt;
+  if (st.playing) advance(dt);
+  if (st.i !== 5 && MAP.done < MAP.w) mapWork(4);   /* pre-render the zeta map in the background */
+  render(); requestAnimationFrame(frame);
+}
+
+/* controls */
+$('play').addEventListener('click', () => setPlaying(!st.playing));
+$('bigPlay').addEventListener('click', () => { if (st.i === SCENES.length - 1 && st.t >= SCENES[st.i].dur) goTo(0, true); setPlaying(true); });
+$('prev').addEventListener('click', () => { goTo(st.t > 2 ? st.i : st.i - 1, true); if (st.playing && st.voice) speak(SCENES[st.i].beats[0]); });
+$('next').addEventListener('click', () => { goTo(st.i + 1, true); if (st.playing && st.voice) speak(SCENES[st.i].beats[0]); });
+if (!synth) $('voice').hidden = true;
+$('voice').addEventListener('click', () => { st.voice = !st.voice; $('voice').setAttribute('aria-pressed', String(st.voice));
+  $('voiceLabel').textContent = st.voice ? 'Narration on' : 'Narration off';
+  if (st.voice && st.playing) speak(SCENES[st.i].beats[Math.max(0, st.beat)]); else stopSpeech(); });
+$('fs').addEventListener('click', () => { try { if (document.fullscreenElement) document.exitFullscreen(); else { const p = stage.requestFullscreen && stage.requestFullscreen(); if (p && p.catch) p.catch(() => {}); } } catch (e) {} });
+if (!document.fullscreenEnabled) $('fs').hidden = true;
+document.addEventListener('keydown', e => { if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.key === ' ' && !(e.target.closest && e.target.closest('button'))){ e.preventDefault(); setPlaying(!st.playing); }
+  else if (e.key === 'ArrowRight'){ $('next').click(); } else if (e.key === 'ArrowLeft'){ $('prev').click(); } });
+if (synth && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+
+/* start: chapter from the link, or the title card */
+const fromHash = SCENES.findIndex(s => '#' + s.id === location.hash);
+goTo(fromHash > 0 ? fromHash : 0);
+window.addEventListener('hashchange', () => { const k = SCENES.findIndex(s => '#' + s.id === location.hash); if (k >= 0 && k !== st.i) goTo(k, true); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+resize(); requestAnimationFrame(frame);
+
+/* lets a test harness jump to a moment */
+window.rhExplainer = { seek(i, t){ goTo(i, true); st.t = t; st.beat = -1; updateBeat(); render(); }, scenes: SCENES.map(s => ({ id: s.id, dur: s.dur, beats: s.b })) };
+})();
+</script>
