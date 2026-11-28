@@ -1,0 +1,80 @@
+{
+  "sections": [
+    {"id": "intro",  "label": "INTRO",        "pal": "intro",  "lines": [
+      ["I1", "Malachi!"],
+      ["I2", "Malachi!"],
+      ["I3", "Hey!"]
+    ]},
+    {"id": "verse1", "label": "VERSE 1",      "pal": "verse1", "lines": [
+      ["V1_1", "At the end of the Old Testament,"],
+      ["V1_2", "There’s a little book with a message sent."],
+      ["V1_3", "Four short chapters, but a lot to say,"],
+      ["V1_4", "God sent Malachi to show the way!"],
+      ["V1_5", "The people had forgotten what was right,"],
+      ["V1_6", "Their love for God was not burning bright."],
+      ["V1_7", "But God still loved them, even when"],
+      ["V1_8", "They needed to turn back to Him again!"]
+    ]},
+    {"id": "chorus1", "label": "CHORUS",      "pal": "chorus", "lines": [
+      ["C1_1", "Malachi! (Malachi!)"],
+      ["C1_2", "God’s messenger with a message from on high!"],
+      ["C1_3", "Malachi! (Malachi!)"],
+      ["C1_4", "You can’t fool God, so don’t even try!"],
+      ["C1_5", "Give Him your best, be faithful and true,"],
+      ["C1_6", "Remember how much the Lord loves you."],
+      ["C1_7", "Malachi! (Malachi!)"],
+      ["C1_8", "God keeps His promises, by and by!"]
+    ]},
+    {"id": "verse2", "label": "VERSE 2",      "pal": "verse2", "lines": [
+      ["V2_1", "They brought sick sheep instead of their best,"],
+      ["V2_2", "Their worship wasn’t passing the test."],
+      ["V2_3", "They kept for themselves what they ought to give,"],
+      ["V2_4", "And forgot how God had told them to live."],
+      ["V2_5", "God said, “Return to Me today,"],
+      ["V2_6", "And I will return to you!”"],
+      ["V2_7", "He wanted their hearts, not just their words,"],
+      ["V2_8", "And everything they said to be true!"]
+    ]},
+    {"id": "chorus2", "label": "CHORUS",      "pal": "chorus", "lines": [
+      ["C2_1", "Malachi! (Malachi!)"],
+      ["C2_2", "God’s messenger with a message from on high!"],
+      ["C2_3", "Malachi! (Malachi!)"],
+      ["C2_4", "You can’t fool God, so don’t even try!"],
+      ["C2_5", "Give Him your best, be faithful and true,"],
+      ["C2_6", "Remember how much the Lord loves you."],
+      ["C2_7", "Malachi! (Malachi!)"],
+      ["C2_8", "God keeps His promises, by and by!"]
+    ]},
+    {"id": "verse3", "label": "VERSE 3",      "pal": "verse3", "lines": [
+      ["V3_1", "Malachi spoke of a coming day,"],
+      ["V3_2", "When a messenger would prepare the way."],
+      ["V3_3", "Then hundreds of years went rolling along,"],
+      ["V3_4", "Till John the Baptist came preaching strong!"],
+      ["V3_5", "He pointed to Jesus, God’s own Son,"],
+      ["V3_6", "The promised and long-awaited One."],
+      ["V3_7", "From the prophets of old to the Saviour’s birth,"],
+      ["V3_8", "God had a plan for all the earth!"]
+    ]},
+    {"id": "bridge", "label": "BRIDGE",       "pal": "bridge", "lines": [
+      ["B1", "Who never changes? (God above!)"],
+      ["B2", "What does He show us? (Faithful love!)"],
+      ["B3", "What should we give Him? (Our very best!)"],
+      ["B4", "Who keeps His promises? (God does! YES!)"]
+    ]},
+    {"id": "final",  "label": "FINAL CHORUS", "pal": "final",  "lines": [
+      ["F1", "Malachi! (Malachi!)"],
+      ["F2", "The Old Testament’s last book, wave goodbye!"],
+      ["F3", "Malachi! (Malachi!)"],
+      ["F4", "The promised Saviour was drawing nigh!"],
+      ["F5", "Four little chapters, a message so true,"],
+      ["F6", "God was faithful then, and He’s faithful to you!"],
+      ["F7", "Malachi! (Malachi!)"],
+      ["F8", "God keeps His promises — that’s no lie!"]
+    ]},
+    {"id": "outro",  "label": "OUTRO",        "pal": "outro",  "lines": [
+      ["O1", "Malachi!"],
+      ["O2", "God’s messenger!"],
+      ["O3", "HEY!"]
+    ]}
+  ]
+}
