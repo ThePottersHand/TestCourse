@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Australia's Latest Export</title>
+<meta name="claude:search" content="A cartoon music video for the comedy song Australia's Latest Export, about Australians being hacked again and again. Press play to watch the animation in sync with the song, with karaoke-style captions, bin chicken hackers and a running Times Hacked counter. Vertical, TikTok-style lyric video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Inter:wght@400;700;900&family=Luckiest+Guy&family=Permanent+Marker&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d0c1a; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; font-family: 'Inter', system-ui, sans-serif; }
+  #stage { position: relative; height: 100vh; height: 100dvh; aspect-ratio: 9 / 16; max-width: 100vw; }
+  canvas { width: 100%; height: 100%; display: block; }
+  #play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(13,12,26,0.35); border: 0; cursor: pointer; }
+  #play span { background: #FFCD00; color: #1B1A2E; font: 28px 'Luckiest Guy', sans-serif; padding: 18px 30px; border-radius: 999px; border: 5px solid #1B1A2E; box-shadow: 0 6px 0 #1B1A2E; }
+  #play.hidden { display: none; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; cursor: pointer; }
+  #bar div { height: 5px; margin-top: 13px; background: #FFCD00; width: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1080" height="1920" aria-label="Animated music video: Australia's Latest Export"></canvas>
+  <button id="play" aria-label="Play"><span>▶ PLAY (sound on)</span></button>
+  <div id="bar" title="Seek"><div></div></div>
+</div>
+<audio id="song" src="song.mp3" preload="auto"></audio>
+<script type="module">
+  import { render, DURATION } from './scenes.js';
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const audio = document.getElementById('song'), btn = document.getElementById('play'), bar = document.getElementById('bar');
+  const fonts = ['40px "Luckiest Guy"', '40px "Bowlby One"', '40px "Permanent Marker"', '400 40px "Inter"', '700 40px "Inter"', '900 40px "Inter"'];
+  await Promise.all(fonts.map((f) => document.fonts.load(f).catch(() => null)));
+  let poster = 1.5;
+  const draw = () => {
+    const t = audio.paused && audio.currentTime === 0 ? poster : audio.currentTime;
+    render(ctx, Math.min(t, DURATION - 0.01));
+    bar.firstElementChild.style.width = `${(audio.currentTime / DURATION) * 100}%`;
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+  btn.onclick = () => { audio.play().then(() => btn.classList.add('hidden')).catch(() => { btn.firstElementChild.textContent = 'Tap again to play'; }); };
+  cv.onclick = () => { if (audio.paused) audio.play().then(() => btn.classList.add('hidden')).catch(() => {}); else { audio.pause(); btn.classList.remove('hidden'); } };
+  audio.onended = () => { btn.classList.remove('hidden'); };
+  bar.onclick = (e) => { const r = bar.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * DURATION; };
+</script>
+</body>
+</html>
