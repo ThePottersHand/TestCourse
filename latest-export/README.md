@@ -8,7 +8,7 @@ Open `index.html` in a browser and press **Play**. Everything (fonts, timings, t
 
 Keys: <kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> seek 5 s · <kbd>F</kbd> fullscreen · <kbd>C</kbd> lyric captions (off by default) · <kbd>H</kbd> hide the controls · <kbd>D</kbd> debug readout.
 
-Rendered copies (1080×1920, 30 fps):
+Rendered copies (1080×1920, 30 fps, H.264 at about YouTube's recommended 8–9 Mb/s) are made with the commands under *Rendering the MP4*. They are too big for git, so `.gitignore` leaves them out:
 
 - `australias-latest-export-vertical.mp4`: the whole song, 3:25.
 - `australias-latest-export-shorts.mp4`: a 2:59.8 edit for YouTube Shorts (see *The Shorts edit* below).
@@ -36,7 +36,7 @@ Rendered copies (1080×1920, 30 fps):
 
 - **Safe zones.** YouTube Shorts draws its buttons down the right-hand side and the title and captions along the bottom. Words and key drawings stay inside the area left clear. `word()` and `stamp()` in `js/shots.js` shrink anything that would run under the buttons. `node tools/stills.js … --safe` shades the covered areas for checking.
 - **Pacing.** Short lines are grouped into longer scenes: each chorus pair shares one picture that builds, verse 2 uses five drawings for eight lines, and verse 4 and the finale each build on one board. Morphs take 0.4 s and land before the sung word, so each drawing holds longer.
-- **The Shorts edit.** YouTube accepts Shorts up to 3 minutes long ([YouTube Help](https://support.google.com/youtube/answer/15424877?hl=en)), and the song runs 3:25. `tools/shorts_cut.sh` cuts the full render down to 2:59.8. It keeps the cold open, drops the experts and apology letter (0:03–0:14) and the instrumental pokies break (1:57–2:09), and ends with a fade just after the last *Not again!*. All three cuts land where the music allows it.
+- **The Shorts edit.** YouTube accepts Shorts up to 3 minutes long ([YouTube Help](https://support.google.com/youtube/answer/15424877?hl=en)), and the song runs 3:25. `tools/shorts_cut.sh` cuts the full render down to 2:59.8. It keeps the cold open, drops the experts and apology letter (0:03–0:14) and the instrumental pokies break (1:57–2:09), and ends with a fade just after the last *Not again!*. The first cut falls in the quiet after *priority*, the second goes straight from the end of verse 4 into verse 5, and the ending falls in the gap before the last chord.
 
 ## How it works
 
@@ -60,7 +60,7 @@ Rendering needs Node, Playwright's Chromium and ffmpeg:
 ```sh
 node tools/render.js --out build/australias-latest-export-vertical.mp4      # 1080×1920, 30 fps, CPU (SwiftShader)
 node tools/render.js --out build/australias-latest-export-vertical.mp4 --gpu  # much faster on a machine with a GPU
-tools/shorts_cut.sh build/australias-latest-export-vertical.mp4 build/australias-latest-export-shorts.mp4
+tools/shorts_cut.sh build/australias-latest-export-vertical.mp4 australias-latest-export-shorts.mp4
 node tools/render.js --out build/landscape.mp4 --page landscape.html --width 1920 --height 1080
 node tools/render.js --out build/with-captions.mp4 --captions               # burn in lyric captions
 node tools/stills.js 43.7 54.9 127.6 --safe --sheet sheet.png               # stills / contact sheet for checking shots
