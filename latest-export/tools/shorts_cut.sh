@@ -19,6 +19,6 @@ ffmpeg -hide_banner -loglevel error -y -i "$IN" -filter_complex "
 [0:v]trim=start_frame=3887:end_frame=6101,setpts=PTS-STARTPTS,fade=t=out:st=73.5:d=0.3[v2];
 [0:a]atrim=start_sample=6219200:end_sample=9761600,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st=73.6:d=0.2[a2];
 [v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[v][a]" \
-  -map "[v]" -map "[a]" -r 30 -c:v libx264 -preset slow -crf 21 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -profile:v high \
+  -map "[v]" -map "[a]" -r 30 -c:v libx264 -preset medium -crf 21 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -profile:v high \
   -c:a aac -b:a 192k -ar 48000 -movflags +faststart "$OUT"
 echo "wrote $OUT"
