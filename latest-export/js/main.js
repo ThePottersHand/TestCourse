@@ -39,9 +39,10 @@
     if (OPTS.render) return [OPTS.w, OPTS.h];
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = Math.round(r.width * dpr * scale), h = Math.round(w * 9 / 16);
-    if (w > 1920) { w = 1920; h = 1080; }
-    w = Math.max(320, w & ~1); h = Math.max(180, h & ~1);
+    const AR = window.MV_ASPECT || 9 / 16;
+    let w = Math.round(r.width * dpr * scale), h = Math.round(w / AR);
+    if (Math.max(w, h) > 1920) { const k = 1920 / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+    w = Math.max(180, w & ~1); h = Math.max(180, h & ~1);
     return [w, h];
   }
   function applySize(force) {

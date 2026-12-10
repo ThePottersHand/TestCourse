@@ -8,7 +8,7 @@
 ${G.GLSL_COMMON}
 in vec2 v_uv; out vec4 o;
 uniform vec2 u_res; uniform float u_time, u_aspect, u_kick, u_snare, u_bass, u_beat, u_hat, u_alpha;
-vec2 P(){ return (v_uv-0.5)*vec2(u_aspect,1.0)*2.0; } // y in [-1,1]
+vec2 P(){ vec2 q = (v_uv-0.5)*2.0; return u_aspect >= 1.0 ? q*vec2(u_aspect,1.0) : q*vec2(1.0,1.0/u_aspect); } // landscape: y in [-1,1]; portrait: x in [-1,1]
 float lineGlow(float d, float w){ return exp(-max(d,0.0)/w); }
 `;
 

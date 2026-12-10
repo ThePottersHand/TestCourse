@@ -7,7 +7,7 @@
  * encoded once to the final quality.
  *
  *   npm i -D playwright            # once (or use a global install)
- *   node tools/render.js --out australias-latest-export.mp4 [--fps 30] [--width 1920 --height 1080]
+ *   node tools/render.js --out australias-latest-export.mp4 [--fps 30] [--width 1080 --height 1920] [--page index.html]
  *                        [--start 0 --end 205.16] [--workers 3] [--gpu] [--captions] [--ffmpeg /path/to/ffmpeg]
  *                        [--crf 20] [--preset slow] [--maxrate 24M] [--youtube] [--intermediate master.mp4]
  *
@@ -38,7 +38,7 @@ const opt = (name, def) => {
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(opt('out', 'australias-latest-export.mp4'));
 const FPS = +opt('fps', 30);
-const W = +opt('width', 1920), H = +opt('height', 1080);
+const W = +opt('width', 1080), H = +opt('height', 1920);
 const START = +opt('start', 0), END = +opt('end', 205.16);
 const FFMPEG = opt('ffmpeg', process.env.FFMPEG || 'ffmpeg');
 const CRF = String(opt('crf', 20));
@@ -117,7 +117,7 @@ async function renderPart(part, url, onFrame) {
 
 (async () => {
   const srv = await serve();
-  const url = `http://127.0.0.1:${srv.address().port}/index.html`;
+  const url = `http://127.0.0.1:${srv.address().port}/${opt('page', 'index.html')}`;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mv-render-'));
   const total = Math.round((END - START) * FPS);
   const per = Math.ceil(total / WORKERS);

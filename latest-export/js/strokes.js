@@ -155,7 +155,9 @@ void main(){ o = vec4(texture(u_bg, gl_FragCoord.xy/u_res).rgb*u_alpha, u_alpha)
   St.FOV = 2 * Math.atan(1 / 3);
   St.camera = function (o = {}) {
     const aspect = V.Rn.aspect;
-    const fov = o.fov || St.FOV;
+    let fov = o.fov || St.FOV;
+    // portrait frames fit the width instead: x spans [-1,1] at the design distance and y runs to ±1/aspect
+    if (aspect < 1) fov = 2 * Math.atan(Math.tan(fov / 2) / aspect);
     const eye = o.eye || [0, 0, 3], at = o.at || [0, 0, 0];
     let up = o.up || [0, 1, 0];
     if (o.roll) up = [Math.sin(o.roll), Math.cos(o.roll), 0];
