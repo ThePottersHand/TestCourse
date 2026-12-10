@@ -11,13 +11,16 @@
 set -euo pipefail
 IN=${1:-build/australias-latest-export-vertical.mp4}
 OUT=${2:-build/australias-latest-export-shorts.mp4}
-ffmpeg -hide_banner -loglevel error -y -i "$IN" -filter_complex "
-[0:v]trim=start_frame=0:end_frame=89,setpts=PTS-STARTPTS[v0];
-[0:a]atrim=start_sample=0:end_sample=142400,asetpts=PTS-STARTPTS,afade=t=out:st=2.90:d=0.06[a0];
-[0:v]trim=start_frame=426:end_frame=3516,setpts=PTS-STARTPTS[v1];
-[0:a]atrim=start_sample=681600:end_sample=5625600,asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st=102.96:d=0.04[a1];
-[0:v]trim=start_frame=3887:end_frame=6101,setpts=PTS-STARTPTS,fade=t=out:st=73.5:d=0.3[v2];
-[0:a]atrim=start_sample=6219200:end_sample=9761600,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st=73.6:d=0.2[a2];
+# Each piece opens the source on its own (a seek, then a frame-exact trim), so ffmpeg never has to buffer one
+# piece's frames while it encodes another.
+ffmpeg -hide_banner -loglevel error -y \
+  -t 3.0 -i "$IN" -ss 14.1995 -t 103.05 -i "$IN" -ss 129.5665 -t 73.85 -i "$IN" -filter_complex "
+[0:v]trim=end_frame=89,setpts=PTS-STARTPTS[v0];
+[0:a]atrim=end_sample=142400,asetpts=PTS-STARTPTS,afade=t=out:st=2.90:d=0.06[a0];
+[1:v]trim=end_frame=3090,setpts=PTS-STARTPTS[v1];
+[1:a]atrim=end_sample=4944000,asetpts=PTS-STARTPTS,afade=t=in:d=0.08,afade=t=out:st=102.96:d=0.04[a1];
+[2:v]trim=end_frame=2214,setpts=PTS-STARTPTS,fade=t=out:st=73.5:d=0.3[v2];
+[2:a]atrim=end_sample=3542400,asetpts=PTS-STARTPTS,afade=t=in:d=0.03,afade=t=out:st=73.6:d=0.2[a2];
 [v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[v][a]" \
   -map "[v]" -map "[a]" -r 30 -c:v libx264 -preset medium -crf 21 -maxrate 9M -bufsize 18M -pix_fmt yuv420p -profile:v high \
   -c:a aac -b:a 192k -ar 48000 -movflags +faststart "$OUT"
