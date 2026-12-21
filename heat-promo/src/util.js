@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+// Phones and small-memory machines get half-size textures and shadow maps; set before any world is built
+export const lite = { on: false };
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const ss = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };

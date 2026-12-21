@@ -4,6 +4,7 @@ A 70-second film that plays live in the browser. Open `index.html` (one file, wo
 
 - **Keys:** space plays and pauses, left and right arrows jump 2 seconds, `,` and `.` step one frame, `F` full screen, `M` mute.
 - **Picture size:** starts at the largest size your graphics card can hold, up to 1080p, and drops if it falls behind. The button in the control bar locks a size, up to 4K.
+- **Phones:** get half-size textures and shadows, and at most 720p.
 - **Needs:** a current browser with WebGL 2 and hardware acceleration on.
 - **One moment:** `index.html?at=38.5`. **One shot:** `index.html?shot=forest&t=2`.
 

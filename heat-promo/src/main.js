@@ -1,6 +1,6 @@
 import { Film } from './post.js';
 import { WORLDS, CUT, DUR, FPS, at } from './timeline.js';
-import { clamp, ss } from './util.js';
+import { clamp, ss, lite } from './util.js';
 
 const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), stage = $('stage'), sleep = ms => new Promise(r => setTimeout(r, ms));
 const HEIGHTS = [2160, 1440, 1080, 810, 720, 540, 432, 360]; // render sizes, tallest first
@@ -8,7 +8,8 @@ let film, height = 1080, auto = true; const shots = {};
 
 // ---- picture ---------------------------------------------------------------
 const setHeight = h => { height = h; if (film.h === h) return; film.q = h < 1080 ? .5 : 1; film.setSize(Math.round(h * 16 / 9 / 2) * 2, h); };
-const need = names => { for (const [n, make] of WORLDS) if (names.some(k => n.includes(k)) && !shots[n[0]]) Object.assign(shots, make(film)); };
+const build = make => { const made = make(film); if (lite.on) for (const sc of new Set(Object.values(made).map(s => s.scene))) sc.traverse(o => { if (o.isLight && o.shadow && !o.shadow.map) o.shadow.mapSize.multiplyScalar(.5); }); return made; };
+const need = names => { for (const [n, make] of WORLDS) if (names.some(k => n.includes(k)) && !shots[n[0]]) Object.assign(shots, build(make)); };
 const showCaption = c => { const el = $('cap'); el.style.opacity = c ? 1 : 0; if (c) { $('capText').textContent = c.text; $('capText').style.opacity = c.a; $('capRule').style.transform = `scaleX(${c.r})`; } };
 function showTitle(T) { // lands on the last drum hit at 66.75
   const t = T - 66.75, el = $("title"), out = 1 - ss(2.7, 3.15, t); el.style.opacity = t < 0 ? 0 : out; if (t < 0) return; const s = 1 + .16 * Math.exp(-t * 9);
@@ -49,9 +50,10 @@ function loop() {
 const mmss = T => `${Math.floor(T / 60)}:${String(Math.floor(T % 60)).padStart(2, '0')}`;
 const bar = T => { $('seek').value = T; $('seek').style.setProperty('--p', `${T / DUR * 100}%`); $('time').textContent = `${mmss(T)} / ${mmss(DUR)}`; };
 const ui = () => { bar(pos); $('pp').textContent = playing ? 'Pause' : pos >= DUR - .01 ? 'Replay' : 'Play'; $('mute').textContent = muted ? 'Sound off' : 'Sound on'; $('res').textContent = auto ? `Auto (${height}p)` : `${height}p`; };
-const toggle = () => { if (document.body.classList.contains('playing')) pause(); else play(pos); }, mute = () => { muted = !muted; if (gain) gain.gain.value = muted ? 0 : 1; ui(); }, full = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.();
+const toggle = () => { if (document.body.classList.contains('playing')) pause(); else play(pos); }, mute = () => { muted = !muted; if (gain) gain.gain.value = muted ? 0 : 1; ui(); }, full = () => document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen?.()?.catch(() => { });
 let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => playing && !$('bar').matches(':focus-within') && document.body.classList.add('idle'), 2200); };
 function wire() {
+  $('full').hidden = !document.fullscreenEnabled;
   $('go').onclick = () => { play(0); wake(); }; $('again').onclick = () => { play(0); wake(); }; $('pp').onclick = toggle; $('mute').onclick = mute; $('full').onclick = full; $('c').onclick = () => { if (/playing|paused/.test(document.body.className)) toggle(); }; $('seek').oninput = e => seek(+e.target.value); $('seek').onchange = () => $('seek').blur();
   $('res').onclick = () => { const L = [2160, 1440, 1080, 720, 540]; if (auto) { auto = false; setHeight(L[0]); } else { const i = L.indexOf(height); if (i < 0 || i === L.length - 1) { auto = true; setHeight(best); } else setHeight(L[i + 1]); } ui(); if (!playing) draw(pos); };
   addEventListener('pointermove', wake); addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || !/playing|paused|ready|done/.test(document.body.className)) return; const k = e.key.toLowerCase(), onButton = e.target.tagName === 'BUTTON'; if ((k === ' ' || k === 'enter') && onButton) return; const act = { ' ': toggle, k: toggle, arrowleft: () => seek(now() - 2), arrowright: () => seek(now() + 2), ',': () => { if (playing) pause(); seek(pos - 1 / FPS); }, '.': () => { if (playing) pause(); seek(pos + 1 / FPS); }, home: () => seek(0), f: full, m: mute }[k]; if (act) { e.preventDefault(); act(); wake(); } });
@@ -60,21 +62,21 @@ function wire() {
 const fail = m => { playing = false; stopSource(); document.body.className = 'failed'; $('msg').textContent = m; };
 
 // ---- start up --------------------------------------------------------------
-let best = 1080;
+let best = 1080; lite.on = q.has('lite') || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 1100) || (navigator.deviceMemory ?? 8) <= 4;
 async function boot() {
   await Promise.all([document.fonts.load('700 40px Jost', '17'), document.fonts.load('500 40px Jost', 'A')]);
   try { film = new Film($('c'), { samples: 4 }); } catch (e) { return fail('This film needs WebGL 2. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration on.'); }
   if (q.has('shot') || q.has('at')) return harness();
   film.setSize(320, 180); const sound = loadSound(), n = WORLDS.length;
   for (const [i, [names, make, label]] of WORLDS.entries()) {
-    $('msg').textContent = label; $('load').style.setProperty('--p', `${i / n * 100}%`); await sleep(30); const made = make(film); Object.assign(shots, made);
+    $('msg').textContent = label; $('load').style.setProperty('--p', `${i / n * 100}%`); await sleep(30); Object.assign(shots, build(make));
     for (const s of names) for (const k of [.1, .85]) { film.render(shots[s], k * shots[s].dur, { target: film.fA }); finish(); await sleep(0); } // compile and upload now, not mid-film
   }
   $('load').style.setProperty('--p', '100%'); await sound;
   // time a few of the heaviest pictures, small first, and pick a size that leaves headroom
   const time = async h => { let ms = 0; setHeight(h); for (const [s, t] of [['forest', 2], ['grid', 1], ['lastCorner', 3]]) { film.render(shots[s], t, { target: film.fA }); finish(); const a = performance.now(); film.render(shots[s], t + 1 / 24, { target: film.fA }); finish(); ms = Math.max(ms, performance.now() - a); await sleep(0); if (ms > 400) break; } return ms; };
-  let ms = 0; const fixed = +(q.get('h') ?? 0); if (!fixed) { ms = await time(360); ms = ms < 40 ? await time(1080) : ms * 7; }
-  best = HEIGHTS.filter(h => h <= 1080).find(h => ms * (.25 + .75 * (h / 1080) ** 2) < 27) ?? 360; if (fixed) { best = fixed; auto = false; } setHeight(best); draw(39.4); showCaption(null);
+  const top = lite.on ? 720 : 1080; let ms = 0; const fixed = +(q.get('h') ?? 0); if (!fixed) { ms = await time(360); ms = ms < 40 ? await time(top) : ms * 7; }
+  best = HEIGHTS.filter(h => h <= (lite.on ? 720 : 1080)).find(h => ms * (.25 + .75 * (h / top) ** 2) < 27) ?? 360; if (fixed) { best = fixed; auto = false; } setHeight(best); draw(39.4); showCaption(null);
   wire(); document.body.className = 'ready'; $('msg').textContent = ''; ui(); $('go').focus({ preventScroll: true }); requestAnimationFrame(loop); window.film = { seek, play, pause, now, stats, shots, r: film.r, get src() { return src; }, get height() { return height; }, bench: ms }; window.ready = true;
 }
 // ?shot=forest&t=2&w=1920 shows one shot; ?at=34.5 shows one moment of the film. Only the worlds needed get built.

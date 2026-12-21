@@ -1,6 +1,6 @@
 // SHOT 4: lamplit tabletop. An original board, cards and miniatures. 1 unit = 1 cm.
 import * as THREE from 'three';
-import { clamp, lerp, ss, rng, canvas, tex, pixels, fbm, patch, keepAlpha } from './util.js';
+import { lite, clamp, lerp, ss, rng, canvas, tex, pixels, fbm, patch, keepAlpha } from './util.js';
 import { makeCar, LIVERY } from './car.js';
 import { puffs } from './nature.js';
 import { burning, sparks, flag } from './world.js';
@@ -18,7 +18,7 @@ function trackTex() { // one printed cell: ink, dry-brush texture, kerbs, lane a
   g.globalCompositeOperation = 'overlay'; const r = rng(7); for (let i = 0; i < 1500; i++) { g.fillStyle = `rgba(${r() < .5 ? '255,250,235' : '0,0,0'},${r() * .09})`; g.fillRect(r() * W, r() * H, 1 + r() * 2, 20 + r() * 150); } const t = tex(c, { repeat: true, aniso: 16 }); return t;
 }
 function boardTex() { // mid-century poster landscape in gouache shapes
-  const W = 4096, [c, g] = canvas(W), S = W / 100, r = rng(11), X = x => (x - 12 + 50) * S, Y = z => (z + 50) * S; g.fillStyle = '#7f8f55'; g.fillRect(0, 0, W, W);
+  const W = lite.on ? 2048 : 4096, [c, g] = canvas(W), S = W / 100, r = rng(11), X = x => (x - 12 + 50) * S, Y = z => (z + 50) * S; g.fillStyle = '#7f8f55'; g.fillRect(0, 0, W, W);
   const pal = ['#8f9b58', '#6f8650', '#b79c4c', '#a5a55e', '#5f7a4b', '#c4a95a', '#87944f']; for (let i = 0; i < 90; i++) { g.save(); g.translate(r() * W, r() * W); g.rotate(-.35 + r() * .25); g.fillStyle = pal[r() * pal.length | 0]; const w = (5 + r() * 13) * S, h = (4 + r() * 9) * S; g.globalAlpha = .9; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, S * .5); g.fill(); g.clip(); if (r() < .65) { g.globalAlpha = .22; g.strokeStyle = r() < .5 ? '#3f5232' : '#f0dfae'; g.lineWidth = S * .16; for (let y = -h / 2; y < h / 2; y += S * .55) { g.beginPath(); g.moveTo(-w / 2, y); g.lineTo(w / 2, y); g.stroke(); } } g.restore(); }
   g.fillStyle = '#4c8390'; g.beginPath(); g.ellipse(X(12), Y(4), 6.5 * S, 11 * S, .25, 0, 7); g.fill(); g.strokeStyle = '#d9cf9f'; g.lineWidth = S * .5; g.stroke(); g.strokeStyle = 'rgba(230,240,230,.35)'; g.lineWidth = S * .1; for (let i = 0; i < 26; i++) { const x = X(8 + r() * 8), y = Y(-4 + r() * 16); g.beginPath(); g.moveTo(x, y); g.lineTo(x + S * 2, y); g.stroke(); }
   g.lineJoin = 'round'; for (const [w, col] of [[TW + 2.6, '#d3c48c'], [TW + 1.6, '#5d7140']]) { g.strokeStyle = col; g.lineWidth = w * S; g.beginPath(); for (let i = 0; i <= 500; i++) { const p = at(i / 500 * LEN).p; g.lineTo(X(p.x), Y(p.z)); } g.stroke(); }

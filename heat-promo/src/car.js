@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { cap, ell, blend, mesh as sculpt } from './sculpt.js';
-import { fbm, pixels, canvas, tex, clamp, lerp, ss, rng, moving, keepAlpha, noiseTex, patch } from './util.js';
+import { lite, fbm, pixels, canvas, tex, clamp, lerp, ss, rng, moving, keepAlpha, noiseTex, patch } from './util.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 //        z      half-w  top    bottom  squareness
 const ST = [[-1.66, .150, .470, .270, 2.2], [-1.45, .200, .560, .225, 2.2], [-1.10, .275, .690, .170, 2.3], [-.78, .325, .775, .145, 2.4], [-.52, .345, .800, .135, 2.5], [-.30, .352, .745, .130, 2.6], [0, .352, .700, .130, 2.6], [.35, .340, .690, .130, 2.6], [.70, .315, .650, .135, 2.5], [1.10, .278, .592, .150, 2.4], [1.45, .238, .540, .180, 2.3], [1.70, .200, .495, .222, 2.2], [1.83, .172, .462, .252, 2.1], [1.88, .158, .444, .268, 2.1]];
@@ -107,7 +107,7 @@ function shared() {
 }
 export function makeCar(livery, { toy = false, wet = 0, gloss = 1 } = {}) {
   shared(); const G = geos(), root = new THREE.Group(), body = new THREE.Group(); root.add(body); const S = o => moving(new THREE.MeshStandardMaterial(o)), P = o => moving(new THREE.MeshPhysicalMaterial(o));
-  const pk = [livery.num, livery.W ?? 2048, toy ? 0 : livery.dirt ?? .5].join(), paintTex = _paint[pk] ??= tex(paintBody({ ...livery, W: livery.W ?? 2048, dirt: toy ? 0 : livery.dirt ?? .5 }), { aniso: 16 });
+  const TW = (livery.W ?? 2048) / (lite.on ? 2 : 1), pk = [livery.num, TW, toy ? 0 : livery.dirt ?? .5].join(), paintTex = _paint[pk] ??= tex(paintBody({ ...livery, W: TW, dirt: toy ? 0 : livery.dirt ?? .5 }), { aniso: 16 });
   const M = {
     paint: P({ map: paintTex, bumpMap: _bump, bumpScale: toy ? 2.4 : 1.1, roughness: toy ? .42 : .34, clearcoat: toy ? .5 : gloss, clearcoatRoughness: toy ? .28 : .07, specularIntensity: toy ? 1 : lerp(.25, 1, gloss) }), alu: S({ color: '#c9c6bf', metalness: 1, roughness: .32 }), chrome: S({ color: '#f1ede6', metalness: 1, roughness: .08 }), mirror: S({ color: '#ffffff', metalness: 1, roughness: .02 }), steel: S({ color: '#8d8a86', metalness: 1, roughness: .3 }), spring: S({ color: livery.spring ?? '#2b2a2a', metalness: .3, roughness: .4 }), pipe: S({ color: '#a98f78', metalness: 1, roughness: .38 }), dark: S({ color: '#0d0c0b', roughness: .8, side: THREE.DoubleSide }), mesh: S({ map: _mesh, roughness: .5, metalness: .6 }), leather: S({ color: '#2c1a10', roughness: .6 }), wood: S({ color: '#6d3a18', roughness: .3 }), edge: S({ color: '#dfe6e4', roughness: .1, metalness: .2 }),
     helmet: P({ color: livery.helmet, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }), peak: S({ color: livery.peak ?? '#17120f', roughness: .45, side: THREE.DoubleSide }), skin: S({ color: '#b98467', roughness: .62 }), cloth: S({ color: livery.suit ?? '#cfd6da', roughness: .92, bumpMap: _fold, bumpScale: 2.2 }), cloth2: S({ color: livery.scarf ?? '#e9dfc8', roughness: .95, bumpMap: _fold, bumpScale: 3 }), glove: S({ color: '#6a4325', roughness: .65 }), lens: S({ color: '#1c1a17', metalness: .5, roughness: .06 }),
