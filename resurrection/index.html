@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>He Is Risen</title>
+<meta name="claude:search" content="A 93-second anime short film of Jesus defeating death: Golgotha, the descent, a duel with a crowned, scythe-bearing Death, and the resurrection at dawn. Plays in the page with sound, with a strip of scene stills that jump to each moment. Dark, gold and crimson. Also: Easter animation, resurrection video, harrowing of Hades.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#16070f;--field:#5c1020;--ink:#fff4de;--soft:#e2c3ae;--gold:#ffc65c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 19px/1.5 "Cormorant Garamond",Georgia,serif;overflow-x:clip}
+.film{background:#000;position:relative}
+.film video{display:block;width:100%;max-height:calc(100vh - 120px);aspect-ratio:16/9;margin:auto;background:#000}
+.in{max-width:1240px;margin:auto;padding-inline:16px}
+.head{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;justify-content:space-between;padding-block:22px 18px}
+h1{font:700 clamp(32px,5vw,50px)/1.05 Cinzel,Georgia,serif;margin:0;color:var(--gold)}
+.head p{margin:0;color:var(--soft)}
+.scenes{background:var(--field);padding-block:22px 26px}
+h2{font:700 24px/1.2 Cinzel,Georgia,serif;margin:0 0 12px}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;margin:-4px;scrollbar-color:var(--gold) transparent}
+.strip button{flex:0 0 clamp(220px,24vw,290px);scroll-snap-align:start;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;outline:3px solid transparent;outline-offset:0}
+.strip button:hover img,.strip button[aria-current=true] img{outline-color:var(--gold)}
+.strip button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
+.strip b{display:block;margin-top:8px;font-size:20px;line-height:1.2}
+.strip i{display:block;color:#ffdcc0;font-size:18px;line-height:1.3}
+.strip span{color:var(--gold);font-variant-numeric:tabular-nums}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 48px;padding-block:28px 48px}
+.notes p{margin:0 0 12px;max-width:62ch}
+</style>
+</head>
+<body>
+<div class="film"><video id="v" src="he-is-risen.mp4" poster="stills/poster.jpg" controls playsinline preload="metadata" aria-label="He Is Risen, an anime short film"></video></div>
+<header class="in head"><h1>He Is Risen</h1><p>An anime short of Christ’s victory over death. 93 seconds, best with sound.</p></header>
+<section class="scenes"><div class="in"><h2>Scenes</h2><div class="strip" id="strip"></div></div></section>
+<section class="in notes">
+<div><h2>What is Scripture, what is story</h2>
+<p>The words of Jesus and the closing verse come from John 19:30, John 11:25, Revelation 1:18 and 1 Corinthians 15. “He led the captives free” echoes Ephesians 4:8, and the descent comes from the creed.</p>
+<p>Death as a crowned reaper, his two lines and the duel are dramatic invention: a picture of “O Death, where is your sting?”, with the point of the scythe stopped by the pierced hand.</p></div>
+<div><h2>How it was made</h2>
+<p>Every frame is drawn in code: inked and cel-shaded characters held for two frames like hand-drawn animation, painted skies, and light composited on top. The orchestral score runs at 90 beats a minute, so one bar is exactly 64 frames and every cut lands on the beat.</p></div>
+</section>
+<script>
+{
+const S=[[0,'golgotha','Golgotha','“It is finished.” John 19:30'],[8,'tomb_seal','The tomb is sealed',''],[13.33,'descent','The descent','Among the dead'],[20,'throne_room','Death enthroned','“All who enter here are mine.”'],[30.67,'eyes_open','His eyes open','John 11:25'],[37.33,'reap','The scythe falls',''],[41.33,'stayed','The pierced hand',''],[45.33,'shatter','The sting is broken',''],[48,'glory','Glory','1 Corinthians 15:55'],[56,'swallowed','Death undone',''],[61.33,'captives','The captives freed','Ephesians 4:8'],[66.67,'third_day','The third day',''],[72,'risen','Risen',''],[80,'alive','Alive forevermore','Revelation 1:18']];
+const v=document.getElementById('v'),strip=document.getElementById('strip');
+const mm=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const B=S.map(([t,f,name,ref])=>{const b=document.createElement('button');b.type='button';b.innerHTML=`<img src="stills/${f}.jpg" alt="" loading="lazy" width="640" height="360"><b><span>${mm(t)}</span> ${name}</b>${ref?`<i>${ref}</i>`:''}`;
+b.onclick=()=>{v.currentTime=t+.05;v.play().catch(()=>{});v.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};strip.append(b);return b});
+let cur=-1;
+v.addEventListener('timeupdate',()=>{let i=S.findLastIndex(s=>s[0]<=v.currentTime+.02);if(i===cur)return;cur=i;B.forEach((b,k)=>b.setAttribute('aria-current',k===i));
+const b=B[i];if(b&&!v.paused)strip.scrollTo({left:b.offsetLeft-strip.offsetLeft-16,behavior:'smooth'})});
+}
+</script>
+</body>
+</html>
