@@ -16,6 +16,7 @@ changes her mind (first at about 0:40) and only stops there on the last word of 
 | `src/film.py` | the timeline: living forms, transitions, camera, ink floods, sung words, one frame |
 | `src/raster.c`, `src/engine.py` | draws hundreds of thousands of words a frame, with depth of field, motion blur and glow |
 | `src/sheet.py`, `src/render.py` | contact sheets; the resumable full render |
+| `encode.sh`, `src/split.py` | the frames and the song as one film; the film as parts a page can carry |
 | `src/export_web.py`, `web/index.html` | the page, with the chorus sculpture live in WebGL |
 
 ## Make it
@@ -28,8 +29,10 @@ Needs Python 3 with numpy, scipy, numba, Pillow and fontTools, a C compiler, and
     python3 src/forms.py                         # the forms, cached in build/
     python3 src/sheet.py look.jpg 640x360 4 6 18 33.8 37.8 40.36 42 73 99 103.4 134.6
     python3 src/render.py 1920x1080 30 build/fin # about 40 minutes on four cores; run it again to resume
-    ./encode.sh song.mp3
+    ./encode.sh song.mp3                         # build/film.mp4
+    python3 src/split.py
     python3 src/export_web.py
+    cp web/index.html build/site/
 
 After changing the timeline or a form, delete `build/sources.json` (which word each sung word is lifted from)
 and the `build/form-*.npz` it touched.

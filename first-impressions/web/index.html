@@ -86,20 +86,25 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </main>
 <script>
 {
-/* ---------- the film. It is all fine moving type, which a small file turns to mush, so the full one is fetched in parts and joined here. */
-const PARTS=/*PARTS*/[]/*END*/,BYTES=PARTS.reduce((a,p)=>a+p[1],0),NAME='the-art-of-making-up-my-mind.mp4';
+/* ---------- the film. It is all fine moving type, which a small file turns to mush, so the full one is fetched in parts and joined here:
+   film-index.json holds the header for the whole film, and [file, bytes, from, to] for the pictures and sound inside each part. */
+const NAME='the-art-of-making-up-my-mind.mp4';
 const $=i=>document.getElementById(i),film=$('film'),play=$('play'),light=$('light'),save=$('save'),say=t=>{$('say').textContent=t},mb=n=>(n/1e6).toFixed(0);
 let whole=null,ready=false;
-const fetchAll=()=>whole??=(async()=>{const out=[];let got=0;for(const[u]of PARTS){const r=await fetch(u);if(!r.ok)throw Error('the server answered '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got+=value.length;$('ring').style.strokeDasharray=100*got/BYTES+' 100';say('Setting the type: '+mb(got)+' of '+mb(BYTES)+' MB')}}
-  const b=new Blob(out,{type:'video/mp4'});if(b.size!==BYTES)throw Error('the film arrived incomplete');return b})().catch(e=>{whole=null;throw e});
+const index=fetch('film-index.json').then(r=>{if(!r.ok)throw Error('the server answered '+r.status);return r.json()}),BYTES=index.then(x=>x.parts.reduce((a,p)=>a+p[1],0));
+BYTES.then(n=>say('Best on a big screen with the sound on. '+mb(n)+' MB.'),()=>say('Best on a big screen with the sound on.'));
+const fetchAll=()=>whole??=(async()=>{const x=await index,all=await BYTES,out=[Uint8Array.from(atob(x.head),c=>c.charCodeAt(0))];let got=0;
+  for(const[u,n,from,to]of x.parts){const r=await fetch(u);if(!r.ok)throw Error('the server answered '+r.status);const rd=r.body.getReader(),bits=[];let have=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);have+=value.length;$('ring').style.strokeDasharray=100*(got+have)/all+' 100';if(play.classList.contains('busy')||save.disabled)say('Setting the type: '+mb(got+have)+' of '+mb(all)+' MB')}
+    if(have!==n)throw Error('part of it was cut short');got+=have;out.push(new Blob(bits).slice(from,to))}
+  return new Blob(out,{type:'video/mp4'})})().catch(e=>{whole=null;throw e});
 const show=(src,t)=>{play.hidden=true;film.controls=true;film.src=src;if(t)film.addEventListener('loadedmetadata',()=>{film.currentTime=t},{once:true});return film.play()};
-const small=()=>film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"')?'film-hevc.mp4':'film-h264.mp4';
-say('Best on a big screen with the sound on. '+mb(BYTES)+' MB.');
+const small=()=>film.canPlayType('video/mp4; codecs="hvc1.1.6.L93.90"')?'film-hevc.mp4':'film-h264.mp4';
 play.onclick=async()=>{if(ready||play.classList.contains('busy'))return;play.classList.add('busy');
   /* a tap only counts while it is fresh, so the player is started inside it and left waiting for the film */
-  film.src=small();film.muted=false;film.play().then(()=>{if(!ready&&play.classList.contains('busy')){film.pause();film.currentTime=0}}).catch(()=>{});
+  film.src=small();film.muted=false;film.play().then(()=>{if(!play.hidden){film.pause();film.currentTime=0}}).catch(()=>{});
   try{const b=await fetchAll();if(!play.classList.contains('busy'))return;ready=true;light.hidden=true;await show(URL.createObjectURL(b)).then(()=>say(''),()=>say('Ready. Press play.'))}
-  catch(e){say('The full film did not arrive: '+e.message+'. The lighter copy still plays.')}play.classList.remove('busy')};
+  catch(e){if(play.classList.contains('busy')){film.pause();say('The full film did not arrive: '+e.message+'. The lighter copy still plays.')}}play.classList.remove('busy')};
 light.onclick=()=>{play.classList.remove('busy');light.hidden=true;show(small()).catch(()=>{});say('Playing the lighter copy: softer, and quicker to start.')};
 (async()=>{const d=window.claude?.use?await window.claude.use('downloads'):null;if(!d)return;save.hidden=false;save.onclick=async()=>{save.disabled=true;try{const b=await fetchAll();say('Confirm the save.');await d.save({filename:NAME,data:b});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':e?.code==='too_large'?'This device cannot save a file this large from here.':'Saving did not work: '+(e?.message||e?.code||'unknown error')+'.')}save.disabled=false}})();
 }
