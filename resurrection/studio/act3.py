@@ -65,10 +65,9 @@ def captives(c, t, d, fr):
             fill(c, spline([(x, y - r * 2.6, 1), (x + r, y), (x, y + r), (x - r, y)], True), '#fff8e0', .9 * math.sin(v * math.pi) * up)
         for row, (y0, s, tone, n) in enumerate(((930, .56, '#4a3440', 15), (1040, .78, '#2a1c2c', 11), (1210, 1.16, '#110a16', 8))):
             wrs = []
-            fill(c, A((-80, y0 - 110 * s), (W + 80, y0 - 110 * s), (W + 80, H + 200), (-80, H + 200)), tone, blur=24)
+            fill(c, A((-80, y0 - 200 * s), (W + 80, y0 - 200 * s), (W + 80, H + 200), (-80, H + 200)), tone, blur=14)  # closes gaps; outside the cel so it takes no rim light
 
             def crowd(q):
-                fill(q, A((-200, y0 - 178 * s), (W + 200, y0 - 178 * s), (W + 200, H + 300), (-200, H + 300)), tone)
                 for i in range(n):
                     x = (i + .5 + .24 * (hash1(i * 7 + row) - .5)) * (W + 240) / n - 120
                     dip = 60 * s * hash1(i * 3 + row)

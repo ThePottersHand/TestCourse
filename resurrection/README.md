@@ -46,7 +46,8 @@ Characters are held for two frames like cel animation, while camera and effects 
 frame. One bar of music is exactly 64 frames, so cuts land on the beat.
 
 Run `studio/make.sh` to rebuild. To change one shot, edit its function and run
-`python3 render.py --shots risen`, then the `--join` line from `make.sh`.
+`python3 render.py --shots risen`, then the `--join` and `--stills` lines from `make.sh`.
+The film is encoded to about 31 MiB; for a larger, higher-quality file add a size in MiB to `--join`.
 `python3 render.py --still 48.5 frame.png` draws a single frame.
 
 ## Credits and licences

@@ -18,9 +18,9 @@ h1{font:700 clamp(32px,5vw,50px)/1.05 Cinzel,Georgia,serif;margin:0;color:var(--
 .head p{margin:0;color:var(--soft)}
 .scenes{background:var(--field);padding-block:22px 26px}
 h2{font:700 24px/1.2 Cinzel,Georgia,serif;margin:0 0 12px}
-.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;margin:-4px;scrollbar-color:var(--gold) transparent}
+.strip{display:flex;align-items:flex-start;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 14px;margin:-4px;scrollbar-color:var(--gold) transparent}
 .strip button{flex:0 0 clamp(220px,24vw,290px);scroll-snap-align:start;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.strip img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;outline:3px solid transparent;outline-offset:0}
+.strip img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:4px;outline:3px solid transparent;outline-offset:0}
 .strip button:hover img,.strip button[aria-current=true] img{outline-color:var(--gold)}
 .strip button:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:4px}
 .strip b{display:block;margin-top:8px;font-size:20px;line-height:1.2}

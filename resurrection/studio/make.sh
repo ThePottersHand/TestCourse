@@ -8,3 +8,4 @@ python3 sets.py          # paint the backgrounds
 python3 score.py         # score and sound effects
 python3 render.py --all  # 2240 frames, 4 workers
 python3 render.py --join ../he-is-risen.mp4 ../build/score.wav
+python3 render.py --stills ../stills
