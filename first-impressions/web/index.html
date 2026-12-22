@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>It depends where you stand</title>
+<meta name="claude:search" content="A music video for The Art of Making Up My Mind in which every image is built from the 121,980 words of Pride and Prejudice: one unbroken shot of silhouettes, eyes, hills, storms and lightning made of type. Watch the film, save it, then drag the live 3D word sculpture from its chorus, which reads differently from the left, the right and the middle. Dark indigo page, crimson accents. Also: lyric video, typography film, anamorphic sculpture.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baskervville:ital,wght@0,400..700;1,400..700&display=swap">
+<style>
+:root{color-scheme:dark;--night:#0b0e26;--ink:#f1ece2;--soft:#b9b8d2;--rose:#ff7d97;--line:#2c3164}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--night);color:var(--ink);font:17px/1.55 Baskervville,Baskerville,Georgia,serif;overflow-x:clip}
+.band{padding-inline:max(5vw,16px,env(safe-area-inset-left,0px)) max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+h1,h2{font-weight:500;font-style:italic;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(30px,4vw,44px)}
+p{margin:0;max-width:62ch}
+header{padding-block:clamp(22px,3.4vw,44px) clamp(16px,2vw,26px)}
+header .in{display:flex;flex-wrap:wrap;gap:10px 48px;align-items:end;justify-content:space-between}
+header p{color:var(--soft);max-width:44ch}
+video{display:block;width:100%;aspect-ratio:16/9;background:#efe4cf;border-radius:4px}
+@media(max-width:700px){.film{padding-inline:0}video{border-radius:0}}
+.tools{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;padding-block:18px clamp(40px,6vw,80px)}
+button{font:500 17px/1 Baskervville,Baskerville,Georgia,serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;min-height:46px;padding:4px 22px;cursor:pointer}
+button:hover{background:#1a1f4a}button.main{background:#c4224f;border-color:#c4224f}button.main:hover{background:#d8325f}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+#say{flex:1 1 240px;color:var(--soft);font-size:16px;font-variant-numeric:tabular-nums}
+#walk{--bg:#f3ead9;--fg:#231c1f;background:var(--bg);color:var(--fg);position:relative;overflow:hidden}
+#walk .top{padding-block:clamp(28px,4vw,56px) 0;display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:end;position:relative;z-index:1;pointer-events:none}
+#walk .top p{max-width:46ch}
+canvas{display:block;width:100%;height:clamp(300px,56vw,680px);touch-action:pan-y;cursor:grab;margin-top:-20px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+canvas:active{cursor:grabbing}
+@media(max-width:700px){canvas{height:min(96vw,440px);margin-top:0}}
+.where{display:grid;gap:4px;padding-bottom:clamp(28px,4vw,52px);position:relative}
+.where label{display:flex;justify-content:space-between;font-size:16px}
+.where output{font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:46px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--fg)}
+input[type=range]::-moz-range-track{height:2px;background:var(--fg)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--fg);margin-top:-14px;border:0}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--fg);border:0}
+.notes{padding-block:clamp(36px,5vw,72px)}
+.notes .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px 48px}
+.notes b{display:block;font-weight:500;font-size:clamp(34px,4vw,46px);line-height:1.1;font-variant-numeric:lining-nums}
+.notes p{color:var(--soft)}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>The Art of Making Up My Mind</h1>
+  <p>One unbroken shot. Everything on screen is made of the words of <i>Pride and Prejudice</i>, all of them, every time.</p>
+</div></header>
+<main>
+<section class="film band"><div class="in">
+  <video id="film" controls playsinline preload="metadata" poster="poster.jpg">
+    <source src="film-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'>
+    <source src="film-h264.mp4" type="video/mp4">
+  </video>
+</div></section>
+<section class="band"><div class="in tools">
+  <button class="main" id="hd" type="button">Watch in full quality</button>
+  <button id="save" type="button" hidden>Save the film</button>
+  <span id="say" role="status"></span>
+</div></section>
+<section id="walk">
+  <div class="band"><div class="in top">
+    <h2>Now you hold the camera</h2>
+    <p>This is the object from the chorus: 6,200 words, and none of them move. Drag it, and only you do. It says three things.</p>
+  </div></div>
+  <canvas id="gl" aria-label="A three-dimensional sculpture made of words. From the left it reads LIKE, from the right it reads HATE, and from exactly between them it reads LOVE."></canvas>
+  <div class="band"><div class="in where">
+    <label for="az"><span>Where you stand</span><output id="out" for="az"></output></label>
+    <input type="range" id="az" min="-100" max="100" step="0.5" value="-45">
+  </div></div>
+</section>
+<section class="band notes"><div class="in">
+  <div><b>121,980</b><p>words in the novel. Every scene re-uses the whole book, down to the lashes and the rain.</p></div>
+  <div><b>4,540</b><p>frames, drawn word by word, with no cut between them. Wherever Austen used a sung word, it flies out of her page and goes home again.</p></div>
+  <div><b>Chapter 60</b><p>is where the camera lands. Elizabeth has asked Darcy when he began to love her, and the last line is his answer.</p></div>
+</div></section>
+</main>
+<script>
+{
+/* ---------- the film: a small file streams at once, the full one arrives in parts */
+const PARTS=/*PARTS*/[]/*END*/,BYTES=PARTS.reduce((a,p)=>a+p[1],0),NAME='the-art-of-making-up-my-mind.mp4';
+const $=i=>document.getElementById(i),film=$('film'),hd=$('hd'),save=$('save'),say=t=>{$('say').textContent=t},mb=n=>(n/1e6).toFixed(0)+' MB';
+let whole=null;
+const fetchAll=()=>whole??=(async()=>{const out=[];let got=0;for(const[u,n]of PARTS){const r=await fetch(u);if(!r.ok)throw Error('the server answered '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got+=value.length;say('Fetching '+mb(got)+' of '+mb(BYTES))}}
+  const b=new Blob(out,{type:'video/mp4'});if(b.size!==BYTES)throw Error('the file arrived incomplete');return b})().catch(e=>{whole=null;throw e});
+hd.textContent='Watch in full quality ('+mb(BYTES)+')';
+hd.onclick=async()=>{hd.disabled=true;try{const b=await fetchAll(),t=film.currentTime,on=!film.paused;film.src=URL.createObjectURL(b);film.addEventListener('loadedmetadata',()=>{film.currentTime=t;if(on||t===0)film.play().catch(()=>{})},{once:true});film.load();hd.hidden=true;say('Playing the full-quality film.')}catch(e){say('That did not work: '+e.message+'. The version above still plays.');hd.disabled=false}};
+(async()=>{const d=window.claude?.use?await window.claude.use('downloads'):null;if(!d)return;save.hidden=false;save.onclick=async()=>{save.disabled=true;try{const b=await fetchAll();say('Confirm the save.');await d.save({filename:NAME,data:b});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':'Saving did not work: '+(e?.message||e?.code||'unknown error')+'.')}save.disabled=false}})();
+}
+{
+/* ---------- the sculpture */
+const $=i=>document.getElementById(i),cv=$('gl'),box=$('walk'),rng=$('az'),out=$('out');
+const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const D=4.4,F=14,EM=38,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),css=c=>`rgb(${c.map(v=>Math.round(v*255))})`;
+const C={day:{bg:hex('#f3ead9'),top:hex('#231c1f'),low:hex('#c9365f'),fg:hex('#231c1f'),fl:.62},night:{bg:hex('#0f1330'),top:hex('#ffffff'),low:hex('#5265bd'),fg:hex('#f1ece2'),fl:.5},love:{bg:hex('#8e1237'),top:hex('#7a0d30'),low:hex('#ffeadb'),fg:hex('#fff3e2'),fl:.22}};
+let az=-45,el=0,vaz=0,touched=false,drag=null,goal=null,seen=true,ready=false,N=0,src,order,dep,dst,px,pz,py,last=0,t0=performance.now();
+const prog=(v,f)=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return{p,u:n=>gl.getUniformLocation(p,n)}};
+const tex=(img,rep)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);const w=rep?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);const x=gl.getExtension('EXT_texture_filter_anisotropic');if(x)gl.texParameterf(gl.TEXTURE_2D,x.TEXTURE_MAX_ANISOTROPY_EXT,8);return t};
+const pic=async u=>{const i=new Image;i.src=u;await i.decode();return i};
+const sub=c=>'vec3 R=vec3(ca,0.,-sa),F=vec3(-sa*ce,-se,-ca*ce),U=cross(R,F);vec3 d='+c+'-cam;float z=dot(d,F);gl_Position=vec4(dot(d,R)/tn/asp,dot(d,U)/tn,z*.98-.1,z);';
+const head='uniform float ca,sa,ce,se,tn,asp;uniform vec3 cam;';
+let W,G,vao,buf,quad,fvao,T1,T2;
+async function load(){
+  const[c,a,f]=await Promise.all([fetch('sculpture.csv').then(r=>{if(!r.ok)throw Error(r.status);return r.text()}),pic('type.png'),pic('floor.png')]);
+  /* one line per word: where it is, how big, where its picture sits in type.png, how deeply it is buried from each side */
+  const row=c.trim().split('\n').slice(1).map(l=>l.slice(l.lastIndexOf('",')+2).split(',').map(Number));N=row.length;src=new Float32Array(N*F);dst=new Float32Array(N*F);px=new Float32Array(N);py=new Float32Array(N);pz=new Float32Array(N);
+  row.forEach((r,i)=>{src.set(r,i*F);[px[i],py[i],pz[i]]=r});
+  order=new Uint32Array(N).map((_,i)=>i);dep=new Float32Array(N);
+  W=prog(head+`uniform vec3 w;uniform vec2 ts;uniform float em;layout(location=0)in vec2 q;layout(location=1)in vec3 p;layout(location=2)in float s;layout(location=3)in vec4 uv;layout(location=4)in vec2 an;layout(location=5)in vec4 r;out vec2 v;out float lay,tint;
+  void main(){vec2 px=q*uv.zw;vec2 o=(px/em-an)*s;vec3 P=p+vec3(o.x,-o.y,0.);${sub('P')}v=(uv.xy+px)/ts;lay=clamp(dot(r.xyz,w)*.92,0.,1.);tint=r.w;}`,
+  `uniform sampler2D t;uniform vec3 top,low;in vec2 v;in float lay,tint;out vec4 o;void main(){float a=texture(t,v,-.5).r*.95;if(a<.01)discard;o=vec4(mix(mix(top,low,tint<.3?.4:0.),low,lay),a);}`);
+  G=prog(head+`layout(location=0)in vec2 q;out vec2 v;out vec2 g;void main(){vec3 P=vec3((q.x-.5)*44.,-.56,(q.y-.5)*44.);${sub('P')}v=P.xz/vec2(5.12,2.56);g=P.xz;}`,
+  `uniform sampler2D t;uniform vec3 fg;uniform float a;in vec2 v,g;out vec4 o;void main(){o=vec4(fg,texture(t,v).r*a*exp(-max(length(g)-1.5,0.)*.2));}`);
+  quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);
+  vao=gl.createVertexArray();gl.bindVertexArray(vao);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,dst.byteLength,gl.DYNAMIC_DRAW);
+  [[1,3,0],[2,1,3],[3,4,4],[4,2,8],[5,4,10]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,F*4,o*4);gl.vertexAttribDivisor(l,1)});
+  fvao=gl.createVertexArray();gl.bindVertexArray(fvao);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  T1=tex(a);T2=tex(f,true);W.ts=[a.width,a.height];gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);ready=true;kick();
+}
+function palette(){const love=1-ss(3,9,Math.hypot(az,el*.7)),m=ss(-14,14,az),k={};for(const n of['bg','top','low','fg'])k[n]=mix(mix(C.day[n],C.night[n],m),C.love[n],love);k.fl=(C.day.fl+(C.night.fl-C.day.fl)*m)*(1-love)+C.love.fl*love;if(k.fg.reduce((a,b)=>a+b)>1&&k.fg.reduce((a,b)=>a+b)<2.2)k.fg=k.bg.reduce((a,b)=>a+b)>1.5?C.day.fg:C.night.fg;return k}
+function draw(){
+  const r=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+  const A=az*Math.PI/180,E=el*Math.PI/180,ca=Math.cos(A),sa=Math.sin(A),ce=Math.cos(E),se=Math.sin(E),asp=w/h,tn=Math.max(.27,.45/asp),cam=[sa*ce*D,se*D,ca*ce*D],k=palette();
+  gl.viewport(0,0,w,h);gl.clearColor(...k.bg,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  const cm=g=>{gl.useProgram(g.p);gl.uniform1f(g.u('ca'),ca);gl.uniform1f(g.u('sa'),sa);gl.uniform1f(g.u('ce'),ce);gl.uniform1f(g.u('se'),se);gl.uniform1f(g.u('tn'),tn);gl.uniform1f(g.u('asp'),asp);gl.uniform3f(g.u('cam'),...cam)};
+  cm(G);gl.bindVertexArray(fvao);gl.bindTexture(gl.TEXTURE_2D,T2);gl.uniform3f(G.u('fg'),...k.fg);gl.uniform1f(G.u('a'),k.fl);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  for(let i=0;i<N;i++)dep[i]=px[i]*sa*ce+py[i]*se+pz[i]*ca*ce;
+  order.sort((a,b)=>dep[a]-dep[b]);for(let i=0;i<N;i++){const s=order[i]*F,d=i*F;for(let j=0;j<F;j++)dst[d+j]=src[s+j]}
+  const q=Math.max(-45,Math.min(45,az)),wt=[-45,45,0].map(c=>Math.max(0,1-Math.abs(q-c)/45));
+  cm(W);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferSubData(gl.ARRAY_BUFFER,0,dst);gl.bindTexture(gl.TEXTURE_2D,T1);gl.uniform3f(W.u('w'),...wt);gl.uniform2f(W.u('ts'),...W.ts);gl.uniform1f(W.u('em'),EM);gl.uniform3f(W.u('top'),...k.top);gl.uniform3f(W.u('low'),...k.low);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,N);
+  box.style.setProperty('--bg',css(k.bg));box.style.setProperty('--fg',css(k.fg));
+  if(document.activeElement!==rng||drag||goal!==null)rng.value=az;const a=Math.round(Math.abs(az));out.textContent=a<1?'Exactly halfway':a+'° to the '+(az<0?'left':'right');rng.setAttribute('aria-valuetext',out.textContent);
+}
+let going=false;const kick=()=>{if(!going&&ready&&seen){going=true;last=performance.now();requestAnimationFrame(step)}};
+function step(t){const dt=Math.min(.05,(t-last)/1000);last=t;let more=false;
+  if(!touched&&!still){az=-45+9*Math.sin((t-t0)/1700);more=true}
+  else if(!drag){
+    if(goal!==null){az+=(goal-az)*(1-Math.exp(-dt*9));el+=(0-el)*(1-Math.exp(-dt*9));if(Math.abs(goal-az)<.04&&Math.abs(el)<.04){az=goal;el=0;goal=null}more=true}
+    else if(Math.abs(vaz)>1){az+=vaz*dt;vaz*=Math.exp(-dt*3.2);if(Math.abs(az)>100){az=Math.sign(az)*100;vaz=0}more=true;if(Math.abs(vaz)<60)magnet(7)}
+  }
+  draw();going=false;if(more&&seen){going=true;requestAnimationFrame(step)}}
+const magnet=r=>{const g=[-45,0,45].find(c=>Math.abs(c-az)<r&&Math.abs(el)<12);if(g!==undefined){goal=g;vaz=0}};
+cv.addEventListener('pointerdown',e=>{touched=true;goal=null;vaz=0;drag={x:e.clientX,y:e.clientY,az,el,t:e.timeStamp,px:e.clientX};cv.setPointerCapture(e.pointerId);kick()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const k=110/cv.clientWidth*Math.max(1,cv.clientWidth/900);az=Math.max(-100,Math.min(100,drag.az-(e.clientX-drag.x)*k));if(e.pointerType==='mouse')el=Math.max(-6,Math.min(60,drag.el+(e.clientY-drag.y)*.15));const dt=(e.timeStamp-drag.t)/1000;if(dt>.008){vaz=vaz*.6-.4*(e.clientX-drag.px)*k/dt;drag.t=e.timeStamp;drag.px=e.clientX}kick()});
+const up=e=>{if(!drag)return;if(e.timeStamp-drag.t>90)vaz=0;drag=null;if(Math.abs(vaz)<60)magnet(7);kick()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+rng.addEventListener('input',()=>{touched=true;goal=null;vaz=0;el=0;az=+rng.value;if(Math.abs(az)<1.5)az=0;kick()});rng.addEventListener('change',()=>{magnet(5);kick()});
+new ResizeObserver(()=>kick()).observe(cv);new IntersectionObserver(e=>{seen=e[0].isIntersecting;kick()}).observe(cv);
+if(gl)load().catch(e=>{out.textContent='The sculpture could not load here.';console.error(e)});else out.textContent='This browser cannot draw the sculpture.';
+}
+</script>
+</body>
+</html>
