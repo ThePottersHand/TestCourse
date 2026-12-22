@@ -48,7 +48,7 @@ class Shot:
         yy, xx = np.mgrid[0:H, 0:W]; vg = 1 - .20 * (((xx / W - .5) / .72)**2 + ((yy / H - .5) / .72)**2)**1.4; return (np.clip(im * vg[..., None], 0, 1) * 255 + .5).astype('u1')
 if __name__ == '__main__':
     W, H = map(int, sys.argv[1].split('x')); fps = float(sys.argv[2]); out = sys.argv[3]; os.makedirs(out, exist_ok=True); t0, t1 = (float(a) for a in sys.argv[4:6]) if len(sys.argv) > 5 else (0, 14.2); part, parts = (int(a) for a in sys.argv[6].split('/')) if len(sys.argv) > 6 else (0, 1)
-    s = Shot(W, H); ks = [k for k in range(int(round(t0 * fps)), int(round(t1 * fps))) if not (k / fps >= 3.25 and fps == 24 and k % 2)][part::parts];         # on twos: cut.sh repeats each drawing a = time.time()
+    a = time.time(); s = Shot(W, H); ks = [k for k in range(int(round(t0 * fps)), int(round(t1 * fps))) if not (k / fps >= 3.25 and fps == 24 and k % 2)][part::parts];         # on twos: cut.sh repeats each drawing a = time.time()
     for k in ks:
         f = f'{out}/{k:05d}.jpg'
         if os.path.exists(f): continue
