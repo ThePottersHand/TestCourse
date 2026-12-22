@@ -62,6 +62,6 @@ One 1080p drawing takes about 5 seconds. To share the work, start several copies
 
 ## Credits
 
-- **Illustration:** Hugh Thomson, *Pride and Prejudice* (London: George Allen, 1894). Nine pages (15, 24, 95, 221, 228, 235, 253, 339 and the frontispiece), scanned by the Internet Archive (`prideprejudice00aust`), marked there as not in copyright. The changed eyes, brows, mouths and blush are additions.
+- **Illustration:** Hugh Thomson, *Pride and Prejudice* (London: George Allen, 1894). Nine pages (15, 24, 95, 221, 235, 243, 253, 339 and the frontispiece), scanned by the Internet Archive (`prideprejudice00aust`), marked there as not in copyright. The changed eyes, brows, mouths and blush are additions.
 - **Base head, face shapes, eyes, teeth and joints:** MakeHuman, CC0 (`assets/mh`).
 - **Type:** Baskervville, SIL Open Font License (`assets/Baskervville-OFL.txt`).
