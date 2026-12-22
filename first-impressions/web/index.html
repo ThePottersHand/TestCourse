@@ -99,13 +99,13 @@ const fetchAll=()=>whole??=(async()=>{const x=await index,all=await BYTES,out=[U
     if(have!==n)throw Error('part of it was cut short');got+=have;out.push(new Blob(bits).slice(from,to))}
   return new Blob(out,{type:'video/mp4'})})().catch(e=>{whole=null;throw e});
 const show=(src,t)=>{play.hidden=true;film.controls=true;film.src=src;if(t)film.addEventListener('loadedmetadata',()=>{film.currentTime=t},{once:true});return film.play()};
-const small=()=>film.canPlayType('video/mp4; codecs="hvc1.1.6.L93.90"')?'film-hevc.mp4':'film-h264.mp4';
+const LIGHT='film-light.mp4';
 play.onclick=async()=>{if(ready||play.classList.contains('busy'))return;play.classList.add('busy');
   /* a tap only counts while it is fresh, so the player is started inside it and left waiting for the film */
-  film.src=small();film.muted=false;film.play().then(()=>{if(!play.hidden){film.pause();film.currentTime=0}}).catch(()=>{});
+  film.src=LIGHT;film.muted=false;film.play().then(()=>{if(!play.hidden){film.pause();film.currentTime=0}}).catch(()=>{});
   try{const b=await fetchAll();if(!play.classList.contains('busy'))return;ready=true;light.hidden=true;await show(URL.createObjectURL(b)).then(()=>say(''),()=>say('Ready. Press play.'))}
   catch(e){if(play.classList.contains('busy')){film.pause();say('The full film did not arrive: '+e.message+'. The lighter copy still plays.')}}play.classList.remove('busy')};
-light.onclick=()=>{play.classList.remove('busy');light.hidden=true;show(small()).catch(()=>{});say('Playing the lighter copy: softer, and quicker to start.')};
+light.onclick=()=>{play.classList.remove('busy');light.hidden=true;show(LIGHT).catch(()=>{});say('Playing the lighter copy: softer, and quicker to start.')};
 (async()=>{const d=window.claude?.use?await window.claude.use('downloads'):null;if(!d)return;save.hidden=false;save.onclick=async()=>{save.disabled=true;try{const b=await fetchAll();say('Confirm the save.');await d.save({filename:NAME,data:b});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':e?.code==='too_large'?'This device cannot save a file this large from here.':'Saving did not work: '+(e?.message||e?.code||'unknown error')+'.')}save.disabled=false}})();
 }
 {

@@ -29,7 +29,7 @@ Needs Python 3 with numpy, scipy, numba, Pillow and fontTools, a C compiler, and
     python3 src/forms.py                         # the forms, cached in build/
     python3 src/sheet.py look.jpg 640x360 4 6 18 33.8 37.8 40.36 42 73 99 103.4 134.6
     python3 src/render.py 1920x1080 30 build/fin # about 40 minutes on four cores; run it again to resume
-    ./encode.sh song.mp3                         # build/film.mp4
+    ./encode.sh song.mp3                         # build/film.mp4, build/site/film-light.mp4
     python3 src/split.py
     python3 src/export_web.py
     cp web/index.html build/site/
