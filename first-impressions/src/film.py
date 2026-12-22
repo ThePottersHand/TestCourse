@@ -334,7 +334,7 @@ def lyrics(t, o, cam, M, W, H):
         if ROSEBG(t) and t > 133.4: ngt = hexc('fff3e2')
         c.append([*(day + (ngt - day) * m), min(1, .35 + 1.2 * k) if q == 0 else 1 - ease(.55, 1, q)]); tid.append(bk.lyr[w]); hide.append(src)
         b = boxes.setdefault((li, round(v, 3)), [9, -9, v, em, 0]); hw = bk.adv[bk.lyr[w]] * em / 2; b[0] = min(b[0], u - hw); b[1] = max(b[1], u + hw); b[4] = max(b[4], a); b[3] = max(b[3], em)
-    cl = [((b[0] + b[1]) / 2, b[2] + .02, (b[1] - b[0]) / 2 + .16, b[3] * .62 + .03, .95 * b[4]) for b in boxes.values()]; return np.array(g), np.array(c), tid, hide, cl
+    cl = [((b[0] + b[1]) / 2, b[2] + .02, (b[1] - b[0]) / 2 + .16, b[3] * .62 + .03, (.95 + .048 * ease(31.3, 31.7, t) * (1 - ease(32.7, 33.0, t))) * b[4]) for b in boxes.values()]; return np.array(g), np.array(c), tid, hide, cl
 
 TT = [('The', -.62, .22, .12), ('Art', -.36, .22, .30), ('of', -.10, .22, .45), ('Making', .32, .22, .60), ('Up', -.42, -.10, 1.05), ('My', -.08, -.10, 1.3), ('Mind', .34, -.10, 1.55)]
 def title(t, W, H):

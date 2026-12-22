@@ -21,12 +21,17 @@ header{padding-block:clamp(22px,3.4vw,44px) clamp(16px,2vw,26px)}
 header .in{display:flex;flex-wrap:wrap;gap:10px 48px;align-items:end;justify-content:space-between}
 header p{color:var(--soft);max-width:44ch}
 video{display:block;width:100%;aspect-ratio:16/9;background:#efe4cf;border-radius:4px}
-@media(max-width:700px){.film{padding-inline:0}video{border-radius:0}}
+.stage{position:relative}
+#play{position:absolute;inset:0;width:100%;border:0;border-radius:4px;background:none;display:grid;place-items:center;padding:0}
+#play svg{width:clamp(84px,13vw,150px);filter:drop-shadow(0 6px 18px #0b0e2666)}#play circle{fill:#c4224f}#play:hover circle:first-child{fill:#d8325f}#play path{fill:#fff3e2}
+#play #ring{fill:none;stroke:#fff3e2;stroke-width:5;stroke-dasharray:0 100;transform:rotate(-90deg);transform-origin:50% 50%}
+#play.busy path{opacity:.35}
+@media(max-width:700px){.film{padding-inline:0}video,#play{border-radius:0}}
 .tools{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;padding-block:18px clamp(40px,6vw,80px)}
 button{font:500 17px/1 Baskervville,Baskerville,Georgia,serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:99px;min-height:46px;padding:4px 22px;cursor:pointer}
 button:hover{background:#1a1f4a}button.main{background:#c4224f;border-color:#c4224f}button.main:hover{background:#d8325f}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid var(--rose);outline-offset:3px}
-#say{flex:1 1 240px;color:var(--soft);font-size:16px;font-variant-numeric:tabular-nums}
+#say{flex:1 1 280px;color:var(--soft);font-size:17px;font-variant-numeric:tabular-nums}
 #walk{--bg:#f3ead9;--fg:#231c1f;background:var(--bg);color:var(--fg);position:relative;overflow:hidden}
 #walk .top{padding-block:clamp(28px,4vw,56px) 0;display:flex;flex-wrap:wrap;gap:12px 48px;justify-content:space-between;align-items:end;position:relative;z-index:1;pointer-events:none}
 #walk .top p{max-width:46ch}
@@ -53,16 +58,14 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
   <p>One unbroken shot. Everything on screen is made of the words of <i>Pride and Prejudice</i>, all of them, every time.</p>
 </div></header>
 <main>
-<section class="film band"><div class="in">
-  <video id="film" controls playsinline preload="metadata" poster="poster.jpg">
-    <source src="film-hevc.mp4" type='video/mp4; codecs="hvc1.1.6.L120.90"'>
-    <source src="film-h264.mp4" type="video/mp4">
-  </video>
-</div></section>
+<section class="film band"><div class="in"><div class="stage">
+  <video id="film" playsinline preload="none" poster="poster.jpg"></video>
+  <button id="play" type="button" aria-label="Play the film"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/><circle id="ring" cx="50" cy="50" r="46" pathLength="100"/><path d="M41 31v38l31-19z"/></svg></button>
+</div></div></section>
 <section class="band"><div class="in tools">
-  <button class="main" id="hd" type="button">Watch in full quality</button>
-  <button id="save" type="button" hidden>Save the film</button>
   <span id="say" role="status"></span>
+  <button id="light" type="button">Play a lighter copy now</button>
+  <button id="save" type="button" hidden>Save the film</button>
 </div></section>
 <section id="walk">
   <div class="band"><div class="in top">
@@ -83,15 +86,22 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 </main>
 <script>
 {
-/* ---------- the film: a small file streams at once, the full one arrives in parts */
+/* ---------- the film. It is all fine moving type, which a small file turns to mush, so the full one is fetched in parts and joined here. */
 const PARTS=/*PARTS*/[]/*END*/,BYTES=PARTS.reduce((a,p)=>a+p[1],0),NAME='the-art-of-making-up-my-mind.mp4';
-const $=i=>document.getElementById(i),film=$('film'),hd=$('hd'),save=$('save'),say=t=>{$('say').textContent=t},mb=n=>(n/1e6).toFixed(0)+' MB';
-let whole=null;
-const fetchAll=()=>whole??=(async()=>{const out=[];let got=0;for(const[u,n]of PARTS){const r=await fetch(u);if(!r.ok)throw Error('the server answered '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got+=value.length;say('Fetching '+mb(got)+' of '+mb(BYTES))}}
-  const b=new Blob(out,{type:'video/mp4'});if(b.size!==BYTES)throw Error('the file arrived incomplete');return b})().catch(e=>{whole=null;throw e});
-hd.textContent='Watch in full quality ('+mb(BYTES)+')';
-hd.onclick=async()=>{hd.disabled=true;try{const b=await fetchAll(),t=film.currentTime,on=!film.paused;film.src=URL.createObjectURL(b);film.addEventListener('loadedmetadata',()=>{film.currentTime=t;if(on||t===0)film.play().catch(()=>{})},{once:true});film.load();hd.hidden=true;say('Playing the full-quality film.')}catch(e){say('That did not work: '+e.message+'. The version above still plays.');hd.disabled=false}};
-(async()=>{const d=window.claude?.use?await window.claude.use('downloads'):null;if(!d)return;save.hidden=false;save.onclick=async()=>{save.disabled=true;try{const b=await fetchAll();say('Confirm the save.');await d.save({filename:NAME,data:b});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':'Saving did not work: '+(e?.message||e?.code||'unknown error')+'.')}save.disabled=false}})();
+const $=i=>document.getElementById(i),film=$('film'),play=$('play'),light=$('light'),save=$('save'),say=t=>{$('say').textContent=t},mb=n=>(n/1e6).toFixed(0);
+let whole=null,ready=false;
+const fetchAll=()=>whole??=(async()=>{const out=[];let got=0;for(const[u]of PARTS){const r=await fetch(u);if(!r.ok)throw Error('the server answered '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;out.push(value);got+=value.length;$('ring').style.strokeDasharray=100*got/BYTES+' 100';say('Setting the type: '+mb(got)+' of '+mb(BYTES)+' MB')}}
+  const b=new Blob(out,{type:'video/mp4'});if(b.size!==BYTES)throw Error('the film arrived incomplete');return b})().catch(e=>{whole=null;throw e});
+const show=(src,t)=>{play.hidden=true;film.controls=true;film.src=src;if(t)film.addEventListener('loadedmetadata',()=>{film.currentTime=t},{once:true});return film.play()};
+const small=()=>film.canPlayType('video/mp4; codecs="hvc1.1.6.L120.90"')?'film-hevc.mp4':'film-h264.mp4';
+say('Best on a big screen with the sound on. '+mb(BYTES)+' MB.');
+play.onclick=async()=>{if(ready||play.classList.contains('busy'))return;play.classList.add('busy');
+  /* a tap only counts while it is fresh, so the player is started inside it and left waiting for the film */
+  film.src=small();film.muted=false;film.play().then(()=>{if(!ready&&play.classList.contains('busy')){film.pause();film.currentTime=0}}).catch(()=>{});
+  try{const b=await fetchAll();if(!play.classList.contains('busy'))return;ready=true;light.hidden=true;await show(URL.createObjectURL(b)).then(()=>say(''),()=>say('Ready. Press play.'))}
+  catch(e){say('The full film did not arrive: '+e.message+'. The lighter copy still plays.')}play.classList.remove('busy')};
+light.onclick=()=>{play.classList.remove('busy');light.hidden=true;show(small()).catch(()=>{});say('Playing the lighter copy: softer, and quicker to start.')};
+(async()=>{const d=window.claude?.use?await window.claude.use('downloads'):null;if(!d)return;save.hidden=false;save.onclick=async()=>{save.disabled=true;try{const b=await fetchAll();say('Confirm the save.');await d.save({filename:NAME,data:b});say('Saved.')}catch(e){say(e?.code==='declined'?'Not saved.':e?.code==='too_large'?'This device cannot save a file this large from here.':'Saving did not work: '+(e?.message||e?.code||'unknown error')+'.')}save.disabled=false}})();
 }
 {
 /* ---------- the sculpture */
